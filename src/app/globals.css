@@ -2336,6 +2336,8 @@ a.home-featured:hover h3 {
   align-items: stretch;
 }
 .search-page .search-form input {
+  flex: 1;
+  min-width: 0;
   border: 1px solid var(--faint);
   border-radius: 7px;
   background: var(--paper-high);
@@ -2371,6 +2373,10 @@ a.home-featured:hover h3 {
   transform-origin: left;
 }
 .search-page .search-form button {
+  background: var(--sun);
+  color: #253c50;
+  border: 0;
+  cursor: pointer;
   padding: 0 22px;
   border-radius: 7px;
   font-size: 15px;
@@ -2411,6 +2417,7 @@ a.home-featured:hover h3 {
   white-space: nowrap;
 }
 .search-page .search-result {
+  overflow-wrap: anywhere;
   display: block;
   border: 0;
   border-radius: 0;
@@ -2426,6 +2433,8 @@ a.home-featured:hover h3 {
   margin: 0 0 8px;
 }
 .search-page .search-result p {
+  margin: 0;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.65;
   white-space: normal;
