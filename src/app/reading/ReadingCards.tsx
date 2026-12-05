@@ -5,17 +5,24 @@ import { contentIllustration, IllustrationScene } from '@/features/contents'
 import type { ReadingArticle, ReadingSource } from '@/features/reading'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
-export function ReadingCards({ sources }: { sources: ReadingSource[] }) {
+export function ReadingCards({
+  sources,
+  displayDays,
+}: {
+  sources: ReadingSource[]
+  displayDays: number
+}) {
+  if (!sources.length) return <EmptyState>暂时没有订阅来源。</EmptyState>
   return (
     <section className="reading-source-grid" aria-label="博客来源">
       {sources.map((source) => (
-        <SourceCard key={source.id} source={source} />
+        <SourceCard key={source.id} source={source} displayDays={displayDays} />
       ))}
     </section>
   )
 }
 
-function SourceCard({ source }: { source: ReadingSource }) {
+function SourceCard({ source, displayDays }: { source: ReadingSource; displayDays: number }) {
   const [expanded, setExpanded] = useState(false)
   const [featured, ...rest] = source.articles
   const visible = rest.slice(0, 5)
@@ -74,13 +81,13 @@ function SourceCard({ source }: { source: ReadingSource }) {
                 onClick={() => setExpanded((value) => !value)}
               >
                 <span aria-hidden="true">{expanded ? '⌃' : '⌄'}</span>
-                {expanded ? '收起其余文章' : `展开 90 天内其余 ${extra.length} 篇`}
+                {expanded ? '收起其余文章' : `展开 ${displayDays} 天内其余 ${extra.length} 篇`}
               </button>
             </>
           )}
         </>
       ) : (
-        <EmptyState inline>最近 90 天暂无文章。</EmptyState>
+        <EmptyState inline>最近 {displayDays} 天暂无文章。</EmptyState>
       )}
     </article>
   )

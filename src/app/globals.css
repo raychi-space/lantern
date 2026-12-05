@@ -424,6 +424,39 @@ a.chip:hover {
   font-size: 13px;
   font-weight: 600;
 }
+.more-links {
+  display: grid;
+  max-width: 42rem;
+  border-block-start: 1px solid var(--line);
+}
+.more-links a {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding-inline: 4px;
+  border-block-end: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 550;
+}
+.more-links a:is(:focus-visible, :hover) {
+  background: var(--accent-soft);
+}
+.archive-filter-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.archive-filter-error button {
+  font: inherit;
+  text-decoration: underline;
+  min-height: 44px;
+  color: var(--accent-hi);
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+}
 .pagination a,
 .status-action {
   display: inline-flex;
@@ -462,8 +495,9 @@ a.chip:hover {
     background 0.2s;
 }
 .button-link:hover {
-  background: var(--accent-hi);
-  transform: translateY(-2px);
+  color: var(--ink);
+  background: var(--accent-soft);
+  text-decoration: underline;
 }
 .back-link {
   color: var(--faint);
@@ -2286,9 +2320,6 @@ a.home-featured:hover h3 {
   padding: 0;
   margin: 0 0 26px;
 }
-.search-page .page-intro .eyebrow {
-  display: none;
-}
 .search-page h1 {
   font-size: clamp(32px, 3.4vw, 46px);
   font-weight: 650;
@@ -2305,7 +2336,7 @@ a.home-featured:hover h3 {
   align-items: stretch;
 }
 .search-page .search-form input {
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--faint);
   border-radius: 7px;
   background: var(--paper-high);
   color: var(--ink);
@@ -2680,27 +2711,9 @@ a.home-featured:hover h3 {
 .discovery-page .page-intro {
   margin-bottom: 24px;
 }
-.discovery-tabs,
-.discovery-periods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.discovery-tabs {
+.discovery-page > .filter-links {
   margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 10px;
-}
-.discovery-tabs a,
-.discovery-periods a {
-  padding: 7px 16px;
-  border-radius: 6px;
-  color: var(--muted);
-}
-.discovery-tabs a[aria-current],
-.discovery-periods a[aria-current] {
-  background: var(--card);
-  color: var(--ink);
 }
 .discovery-grid {
   display: grid;
@@ -2834,14 +2847,6 @@ a.home-featured:hover h3 {
   font-size: 18px;
   font-weight: 500;
   margin: 0 0 14px;
-}
-.discovery-next {
-  display: block;
-  width: fit-content;
-  padding: 12px 22px;
-  margin: 24px auto 0;
-  background: var(--card);
-  border-radius: 6px;
 }
 .reading-note-status {
   color: var(--muted);

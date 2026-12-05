@@ -3,6 +3,9 @@ import { pageMetadata } from '@/features/contents'
 import { Discovery, readingDiscovery, readingShelf } from '@/features/reading'
 import { ReadingCards } from './ReadingCards'
 import { PageTransition } from '@/shared/ui/PageTransition'
+import { EmptyState } from '@/shared/ui/EmptyState'
+import { RetryLink } from '@/shared/ui/RetryLink'
+import Link from 'next/link'
 import { PageIntro } from '@/shared/ui/PageIntro'
 
 export const dynamic = 'force-dynamic'
@@ -22,6 +25,7 @@ export default async function ReadingPage({
     const value = params[key]
     if (value !== undefined) query.set(key, typeof value === 'string' ? value : 'invalid')
   }
+  const retryHref = query.size ? '/reading?' + query : '/reading'
   let discovery
   try {
     discovery = await readingDiscovery(query)
@@ -30,8 +34,14 @@ export default async function ReadingPage({
       <PageTransition>
         <main className="inner-page discovery-page">
           <PageIntro kicker="READING" title="拾阅" />
-          <p role="status">暂时无法加载，请检查筛选条件后重试。</p>
-          <a href={`${process.env.RAYCHI_BASE_PATH ?? ''}/reading`}>返回拾阅</a>
+          <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
+            暂时无法加载拾阅。
+          </EmptyState>
+          {query.size > 0 && (
+            <Link className="status-action" href="/reading">
+              返回拾阅
+            </Link>
+          )}
         </main>
       </PageTransition>
     )
@@ -41,7 +51,7 @@ export default async function ReadingPage({
       <PageTransition>
         <main className="inner-page discovery-page">
           <PageIntro kicker="READING" title="拾阅" />
-          <Discovery data={discovery} />
+          <Discovery data={discovery} retryHref={retryHref} />
         </main>
       </PageTransition>
     )
@@ -52,7 +62,7 @@ export default async function ReadingPage({
         <PageIntro kicker="READING" title="拾阅">
           <p>从持续关注的优秀博客中，拾取最近 {shelf.displayDays} 天值得读的文章。</p>
         </PageIntro>
-        <ReadingCards sources={shelf.sources} />
+        <ReadingCards sources={shelf.sources} displayDays={shelf.displayDays} />
       </main>
     </PageTransition>
   )
