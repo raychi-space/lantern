@@ -5,15 +5,25 @@ import { BrandMark } from './BrandMark'
 export function EmptyState({
   children,
   inline = false,
+  action,
+  role,
 }: {
   children: ReactNode
   inline?: boolean
+  action?: ReactNode
+  role?: 'status' | 'alert'
 }) {
-  if (inline) return <p className="empty-state-inline">{children}</p>
+  if (inline)
+    return (
+      <p className="empty-state-inline" role={role}>
+        {children} {action}
+      </p>
+    )
   return (
-    <div className="empty-state">
+    <div className="empty-state" role={role}>
       <BrandMark />
       <p>{children}</p>
+      {action}
     </div>
   )
 }

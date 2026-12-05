@@ -4,22 +4,28 @@ export function Pagination({
   prev,
   next,
   prefetch,
+  label = '分页',
+  prevLabel = '← 上一页',
+  nextLabel = '下一页 →',
 }: {
   prev?: string
   next?: string
   prefetch?: boolean
+  label?: string
+  prevLabel?: string
+  nextLabel?: string
 }) {
   if (!prev && !next) return null
   return (
-    <nav className="pagination" aria-label="分页">
+    <nav className="pagination" aria-label={label}>
       {prev && (
         <Link href={prev} prefetch={prefetch} transitionTypes={['nav-back']}>
-          ← 上一页
+          {prevLabel}
         </Link>
       )}
       {next && (
         <Link href={next} prefetch={prefetch} transitionTypes={['nav-forward']}>
-          下一页 →
+          {nextLabel}
         </Link>
       )}
     </nav>

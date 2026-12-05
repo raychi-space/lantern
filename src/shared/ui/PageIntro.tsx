@@ -6,13 +6,13 @@ export function PageIntro({
   title,
   children,
 }: {
-  kicker: string
+  kicker?: string
   title: string
   children?: ReactNode
 }) {
   return (
     <header className="page-intro">
-      <p className="eyebrow">{kicker}</p>
+      {kicker && <p className="eyebrow">{kicker}</p>}
       <h1>{title}</h1>
       {children}
     </header>
