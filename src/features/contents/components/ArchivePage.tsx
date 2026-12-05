@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { contentPath, contents, firstSentence, names } from '../api'
 import { archiveHref, filterValue } from '../archive-query'
+import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
 import type { PublicContent } from '../types'
 import { ArchiveFilters } from './ArchiveFilters'
+import { ReadingReturnFocus } from './ReadingReturnFocus'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { PageIntro } from '@/shared/ui/PageIntro'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -43,10 +45,12 @@ function ArchiveRows({
   items,
   compact = false,
   filtered = false,
+  origin,
 }: {
   items: PublicContent[]
   compact?: boolean
   filtered?: boolean
+  origin?: ReadingOrigin
 }) {
   if (!items.length) {
     return (
@@ -57,22 +61,31 @@ function ArchiveRows({
   }
   return (
     <div className={compact ? 'archive-list archive-list-compact' : 'archive-list'}>
-      {items.map((item) => (
-        <Link
-          className="archive-entry"
-          href={contentPath(item)}
-          key={item.id}
-          prefetch={false}
-          transitionTypes={['nav-forward']}
-        >
-          <time dateTime={item.publishedAt}>{date(item.publishedAt)}</time>
-          <span className="archive-entry-copy">
-            <strong>{item.title || firstSentence(item.bodyMarkdown)}</strong>
-            {!compact && <small>{item.summary || firstSentence(item.bodyMarkdown)}</small>}
-            {compact && item.title && <small>{firstSentence(item.bodyMarkdown)}</small>}
-          </span>
-        </Link>
-      ))}
+      {items.map((item) => {
+        // The row stays addressable so a return from the detail page finds it.
+        const anchor = origin ? resultAnchorId(item.id) : undefined
+        const href =
+          anchor && origin
+            ? contentHrefWithOrigin(contentPath(item), { ...origin, anchor })
+            : contentPath(item)
+        return (
+          <Link
+            className="archive-entry"
+            href={href}
+            id={anchor}
+            key={item.id}
+            prefetch={false}
+            transitionTypes={['nav-forward']}
+          >
+            <time dateTime={item.publishedAt}>{date(item.publishedAt)}</time>
+            <span className="archive-entry-copy">
+              <strong>{item.title || firstSentence(item.bodyMarkdown)}</strong>
+              {!compact && <small>{item.summary || firstSentence(item.bodyMarkdown)}</small>}
+              {compact && item.title && <small>{firstSentence(item.bodyMarkdown)}</small>}
+            </span>
+          </Link>
+        )
+      })}
     </div>
   )
 }
@@ -103,10 +116,13 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
     archiveHref({ ...query, [`${kind}Sort`]: next, [`${kind}Page`]: 1 })
   const pageLink = (kind: 'articles' | 'posts', page: number) =>
     archiveHref({ ...query, [`${kind}Page`]: page })
+  // Both threads return here with the sort, page and filters they were read in.
+  const origin: ReadingOrigin = { route: '/archive', query }
   return (
     <PageTransition>
       <main className="inner-page archive-page">
         <PageIntro kicker="ARCHIVE" title="回顾" />
+        <ReadingReturnFocus />
         <div className="archive-columns">
           <section className="archive-col" id="articles" aria-labelledby="archive-articles-title">
             <div className="archive-col-head">
@@ -132,8 +148,10 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
             <ArchiveRows
               items={articles.items}
               filtered={Boolean(articlesCategory || articlesTag)}
+              origin={origin}
             />
             <Pagination
+              label="文章分页"
               prefetch={false}
               prev={articlesPage > 1 ? pageLink('articles', articlesPage - 1) : undefined}
               next={
@@ -164,8 +182,9 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
                 </ChipLink>
               ))}
             </nav>
-            <ArchiveRows items={posts.items} compact />
+            <ArchiveRows items={posts.items} compact origin={origin} />
             <Pagination
+              label="帖子分页"
               prefetch={false}
               prev={postsPage > 1 ? pageLink('posts', postsPage - 1) : undefined}
               next={

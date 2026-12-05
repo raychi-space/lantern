@@ -10,7 +10,7 @@ export {
 export { publicLinks, externalLink } from './links'
 export { ContentList, ContentDetail } from './components/ContentPages'
 export { archiveHref, filterValue } from './archive-query'
-export { articleHrefWithOrigin, readingOriginFromParams, resultAnchorId } from './reading-origin'
+export { contentHrefWithOrigin, readingOriginFromParams, resultAnchorId } from './reading-origin'
 export type { ReadingOrigin } from './reading-origin'
 export { ReadingReturnFocus } from './components/ReadingReturnFocus'
 export { SocialLinks } from './components/SocialLinks'

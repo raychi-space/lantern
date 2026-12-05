@@ -126,7 +126,7 @@ export function HomePage({
             <h2 id="home-posts-title">帖子</h2>
           </div>
           {visiblePosts.length ? (
-            <PostTimeline items={visiblePosts} />
+            <PostTimeline items={visiblePosts} origin={{ route: '/' }} />
           ) : (
             <EmptyState inline>最近还没有帖子。</EmptyState>
           )}

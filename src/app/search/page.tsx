@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { searchOffset } from '@/shared/lib/search-offset'
 import { search } from '@/features/search/api'
 import {
-  articleHrefWithOrigin,
+  contentHrefWithOrigin,
   pageMetadata,
   ReadingReturnFocus,
   type ReadingOrigin,
@@ -50,8 +51,7 @@ export default async function SearchPage({
   const params = await searchParams
   const q = typeof params.q === 'string' ? params.q.trim() : ''
   const type = params.type === 'article' || params.type === 'post' ? params.type : undefined
-  const offset =
-    typeof params.offset === 'string' && /^\d{1,7}$/.test(params.offset) ? Number(params.offset) : 0
+  const offset = searchOffset(params.offset)
   const currentHref = searchHref(q, type ?? '', offset)
   const { result, error } = q ? await search(searchQuery(q, type ?? '', offset)) : {}
   const invalid = error === 'invalid'
@@ -111,7 +111,7 @@ export default async function SearchPage({
               const anchor = resultAnchorId(hit.id)
               return (
                 <Link
-                  href={articleHrefWithOrigin(hit.href, { ...origin, anchor })}
+                  href={contentHrefWithOrigin(hit.href, { ...origin, anchor })}
                   id={anchor}
                   key={hit.id}
                   className="search-result"
