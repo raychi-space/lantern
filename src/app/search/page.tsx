@@ -2,7 +2,13 @@ import Link from 'next/link'
 import { search } from '@/features/search/api'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { EmptyState } from '@/shared/ui/EmptyState'
-import { pageMetadata } from '@/features/contents'
+import {
+  articleHrefWithOrigin,
+  pageMetadata,
+  ReadingReturnFocus,
+  type ReadingOrigin,
+  resultAnchorId,
+} from '@/features/contents'
 import { PageIntro } from '@/shared/ui/PageIntro'
 
 export async function generateMetadata() {
@@ -27,10 +33,22 @@ export default async function SearchPage({
   }
   const next = new URLSearchParams(query)
   if (result?.nextOffset != null) next.set('offset', String(result.nextOffset))
+  // Article hits return to this exact result page; posts keep their own timeline.
+  const offsetParam = String(params.offset ?? '')
+  const originOffset = /^\d{1,7}$/.test(offsetParam) ? Number(offsetParam) : 0
+  const origin: ReadingOrigin = {
+    route: '/search',
+    query: {
+      q,
+      type: type === 'article' || type === 'post' ? type : undefined,
+      offset: originOffset,
+    },
+  }
   return (
     <PageTransition>
       <main className="inner-page search-page">
         <PageIntro kicker="SEARCH" title="搜索" />
+        <ReadingReturnFocus />
         <form action={`${process.env.RAYCHI_BASE_PATH ?? ''}/search`} className="search-form">
           <label htmlFor="search-q" className="sr-only">
             搜索关键词
@@ -57,13 +75,19 @@ export default async function SearchPage({
           <>
             {result?.hits.length ? (
               <div className="search-results">
-                {result.hits.map((hit) => (
-                  <Link href={hit.href} key={hit.id} className="search-result">
-                    <span className="eyebrow">{hit.type === 'article' ? '文章' : '帖子'}</span>
-                    <h2>{hit.title}</h2>
-                    <p>{hit.snippet}</p>
-                  </Link>
-                ))}
+                {result.hits.map((hit) => {
+                  const anchor = hit.type === 'article' ? resultAnchorId(hit.id) : undefined
+                  const href = anchor
+                    ? articleHrefWithOrigin(hit.href, { ...origin, anchor })
+                    : hit.href
+                  return (
+                    <Link href={href} id={anchor} key={hit.id} className="search-result">
+                      <span className="eyebrow">{hit.type === 'article' ? '文章' : '帖子'}</span>
+                      <h2>{hit.title}</h2>
+                      <p>{hit.snippet}</p>
+                    </Link>
+                  )
+                })}
               </div>
             ) : (
               <EmptyState>没有找到匹配内容。可以换个关键词试试。</EmptyState>

@@ -1,6 +1,7 @@
 import type { PublicContent } from '../types'
 import Link from 'next/link'
 import { contentPath, firstSentence, typeNames } from '../api'
+import { articleHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
 import { GeneratedArticleCover } from './GeneratedArticleCover'
 
 const date = (value: string) =>
@@ -14,16 +15,22 @@ const date = (value: string) =>
 export function ContentCard({
   item,
   featured = false,
+  origin,
 }: {
   item: PublicContent
   featured?: boolean
+  origin?: ReadingOrigin
 }) {
   const path = contentPath(item)
   const summary = item.summary || firstSentence(item.bodyMarkdown)
+  // Only articles return to a list entry; posts keep their own timeline link.
+  const anchor = item.type === 'ARTICLE' ? resultAnchorId(item.id) : undefined
+  const href = origin && anchor ? articleHrefWithOrigin(path, { ...origin, anchor }) : path
   return (
     <Link
       className={`article-row${featured ? ' article-row-featured' : ''}`}
-      href={path}
+      href={href}
+      id={anchor}
       transitionTypes={['nav-forward']}
     >
       {featured && (

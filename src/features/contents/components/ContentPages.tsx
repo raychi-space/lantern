@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ContentCard } from './ContentCard'
 import { PostTimeline } from './PostTimeline'
+import { ReadingReturnFocus } from './ReadingReturnFocus'
 import { content, contents, relatedArticles } from '../api'
+import type { ReadingOrigin } from '../reading-origin'
 import type { ContentType, PublicContent } from '../types'
 import type { ReactNode } from 'react'
 import { PageTransition } from '@/shared/ui/PageTransition'
@@ -36,6 +38,7 @@ export async function ContentList({
     <PageTransition>
       <main className="inner-page">
         <PageIntro kicker={type} title={info.title} />
+        {type === 'ARTICLE' && <ReadingReturnFocus />}
         {type === 'POST' && tag && (
           <div className="post-active-tag">
             <span>正在查看 #{tag}</span>
@@ -48,7 +51,12 @@ export async function ContentList({
           ) : (
             <div className="article-list">
               {result.items.map((item, index) => (
-                <ContentCard item={item} featured={index === 0} key={item.id} />
+                <ContentCard
+                  item={item}
+                  featured={index === 0}
+                  key={item.id}
+                  origin={{ route: '/writing', query: { page } }}
+                />
               ))}
             </div>
           )
@@ -67,10 +75,12 @@ export async function ContentList({
 export async function ContentDetail({
   type,
   slug,
+  origin,
   footer,
 }: {
   type: ContentType
   slug: string
+  origin?: ReadingOrigin | null
   footer?: (item: PublicContent) => ReactNode
 }) {
   const item = await content(type, slug)
@@ -89,6 +99,11 @@ export async function ContentDetail({
       </PageTransition>
     )
   return (
-    <ArticleDetail item={item} related={await relatedArticles(item.slug)} footer={footer?.(item)} />
+    <ArticleDetail
+      item={item}
+      related={await relatedArticles(item.slug)}
+      origin={origin}
+      footer={footer?.(item)}
+    />
   )
 }

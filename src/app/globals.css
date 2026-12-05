@@ -1607,6 +1607,27 @@ a.home-featured:hover h3 {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Both return links use the same colour and hit area. */
+.article-return,
+.article-end .article-return {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.article-return-top {
+  margin: 0 0 12px;
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .article-return,
+  .article-end .article-return {
+    min-height: 44px;
+  }
+}
+/* A returned result clears the sticky header on fragment navigation. */
+[id^='result-'] {
+  scroll-margin-top: 110px;
+}
 
 .github-comments {
   max-width: 760px;

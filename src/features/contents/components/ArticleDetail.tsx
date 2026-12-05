@@ -5,6 +5,7 @@ import { PageTransition } from '@/shared/ui/PageTransition'
 import { BrandMark } from '@/shared/ui/BrandMark'
 import type { PublicContent, RelatedArticle } from '../types'
 import type { ReactNode } from 'react'
+import { readingReturnHref, readingReturnLabel, type ReadingOrigin } from '../reading-origin'
 import { ReadingOutline } from './ReadingOutline'
 import { readingOutline, remarkReadingHeadings } from '../reading-outline'
 import { articleRemarkPlugins, articleRehypePlugins } from '../article-markdown'
@@ -13,19 +14,30 @@ import { RelatedArticles } from './RelatedArticles'
 export function ArticleDetail({
   item,
   related,
+  origin,
   footer,
 }: {
   item: PublicContent
   related: RelatedArticle[]
+  origin?: ReadingOrigin | null
   footer?: ReactNode
 }) {
   const markdown = item.bodyMarkdown ?? ''
   const outline = readingOutline(markdown)
+  const returnHref = readingReturnHref(origin)
+  const returnLabel = readingReturnLabel(origin)
   return (
     <PageTransition>
       <main className="article-page">
         <header className="article-heading">
-          <p className="eyebrow">WRITING / 文章</p>
+          <Link
+            href={returnHref}
+            className="back-link article-return article-return-top"
+            prefetch={false}
+            transitionTypes={['nav-back']}
+          >
+            {returnLabel}
+          </Link>
           <h1>{item.title}</h1>
           {item.summary && <p className="article-summary">{item.summary}</p>}
           <div className="article-meta">
@@ -65,8 +77,13 @@ export function ArticleDetail({
             <div className="article-end">
               <BrandMark />
               <p>感谢读到这里。</p>
-              <Link href="/writing" transitionTypes={['nav-back']}>
-                继续读文章 →
+              <Link
+                href={returnHref}
+                className="article-return"
+                prefetch={false}
+                transitionTypes={['nav-back']}
+              >
+                {returnLabel}
               </Link>
             </div>
             <RelatedArticles items={related} />
