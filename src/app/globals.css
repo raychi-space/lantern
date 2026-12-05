@@ -202,12 +202,12 @@ textarea {
   display: block;
 }
 .main-nav {
-  --nav-pad: 12px;
+  --nav-pad: 16px;
   --nav-arrow-lane: max(12px, var(--nav-pad));
   --nav-hover: color-mix(in srgb, var(--ink) 13%, var(--paper));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
   justify-self: center;
   font-size: 14px;
   font-weight: 500;
@@ -216,7 +216,7 @@ textarea {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 var(--nav-pad);
   border-radius: 6px;
   line-height: 1.4;
@@ -256,7 +256,7 @@ textarea {
   .writing-nav > a::before {
     content: '';
     position: absolute;
-    inset-inline-end: 3px;
+    inset-inline-end: calc((var(--nav-arrow-lane) - 4px) / 2);
     top: calc(50% - 3px);
     width: 4px;
     height: 4px;
@@ -1772,8 +1772,8 @@ a.home-featured:hover h3 {
 /* ---------- 响应式 ---------- */
 @media (max-width: 1000px) {
   .main-nav {
-    --nav-pad: 8px;
-    gap: 4px;
+    --nav-pad: clamp(8px, calc(3vw - 12px), 14px);
+    gap: clamp(4px, calc(4vw - 22px), 16px);
   }
 }
 @media (max-width: 900px) {
