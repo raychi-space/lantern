@@ -1,5 +1,6 @@
 import { readingDiscovery } from './api'
 
+const HOME_READING_TIMEOUT_MS = 1500
 const calendar = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -8,6 +9,7 @@ const calendar = new Intl.DateTimeFormat('sv-SE', {
 })
 
 export async function homeHighlights(now = new Date()) {
+  const deadline = performance.now() + HOME_READING_TIMEOUT_MS
   const today = calendar.format(now)
   const monday = new Date(today + 'T00:00:00Z')
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7))
@@ -19,8 +21,10 @@ export async function homeHighlights(now = new Date()) {
   const weekKey = year + '-W' + String(week).padStart(2, '0')
 
   async function read(params: Record<string, string>) {
+    const remaining = Math.ceil(deadline - performance.now())
+    if (remaining <= 0) return []
     const query = new URLSearchParams(params)
-    const data = await readingDiscovery(query).catch(() => null)
+    const data = await readingDiscovery(query, remaining).catch(() => null)
     if (!data?.available || data.mode !== 'aihot') return []
     if (params.view === 'reports' && data.report?.key !== params.key) return []
     const items = data.report
