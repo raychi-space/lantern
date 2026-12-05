@@ -202,22 +202,29 @@ textarea {
   display: block;
 }
 .main-nav {
+  --nav-pad: 12px;
+  --nav-arrow-lane: max(12px, var(--nav-pad));
+  --nav-hover: color-mix(in srgb, var(--ink) 13%, var(--paper));
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 8px;
   justify-self: center;
   font-size: 14px;
   font-weight: 500;
 }
 .main-nav a {
   position: relative;
-  display: inline-block;
-  padding: 29px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 var(--nav-pad);
+  border-radius: 6px;
+  line-height: 1.4;
+  white-space: nowrap;
   color: var(--muted);
-  transition: color 0.2s;
-}
-.main-nav a:hover {
-  color: var(--ink);
+  transition:
+    color 140ms,
+    background-color 140ms;
 }
 .main-nav a[aria-current='page'] {
   color: var(--accent-hi);
@@ -225,10 +232,9 @@ textarea {
 .main-nav a[aria-current='page']::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 21px;
-  height: 4px;
+  inset-inline: var(--nav-pad);
+  bottom: 3px;
+  height: 3px;
   border-radius: 40% 50% 30% 45%;
   background: var(--sun);
 }
@@ -236,12 +242,21 @@ textarea {
   position: relative;
   display: inline-flex;
 }
-
+.writing-nav > a,
+.writing-nav-panel a {
+  padding-inline-end: var(--nav-arrow-lane);
+}
+.writing-nav > a {
+  min-inline-size: calc(2em + var(--nav-pad) + var(--nav-arrow-lane));
+}
+.writing-nav a[aria-current='page']::after {
+  inset-inline-end: var(--nav-arrow-lane);
+}
 @media (hover: hover) and (pointer: fine) {
   .writing-nav > a::before {
     content: '';
     position: absolute;
-    inset-inline-end: -9px;
+    inset-inline-end: 3px;
     top: calc(50% - 3px);
     width: 4px;
     height: 4px;
@@ -250,50 +265,49 @@ textarea {
     transform: rotate(45deg);
   }
 }
+.writing-nav[data-open] > a {
+  border-radius: 6px 6px 0 0;
+  background-color: var(--accent-soft);
+}
 .writing-nav-panel {
   position: absolute;
   z-index: 1;
-  top: 100%;
-  left: 50%;
-  width: max-content;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  border-radius: 0 0 6px 6px;
+  background-color: var(--paper);
+  box-shadow: 0 1px 4px var(--line);
   visibility: hidden;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -5px);
+  transform: translateY(-4px);
   transition:
     opacity 140ms,
     transform 140ms,
     visibility 0s linear 140ms;
 }
-
 .writing-nav[data-open] .writing-nav-panel {
   visibility: visible;
   pointer-events: auto;
   opacity: 1;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 140ms,
-    transform 140ms,
-    visibility 0s;
+  transform: translateY(0);
+  transition-delay: 0s;
 }
-
-.main-nav .writing-nav-panel a {
-  display: block;
-  padding: 9px 16px 13px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-  border-radius: 0 0 43% 47% / 0 0 5px 5px;
-  line-height: 1.4;
-  text-align: center;
-  white-space: nowrap;
+.writing-nav-panel a {
+  width: 100%;
+  border-radius: inherit;
+  box-shadow: inset 0 1px var(--line);
 }
-
-.main-nav .writing-nav-panel a[aria-current='page']::after {
-  inset-inline: 16px;
-  bottom: 6px;
+.main-nav a:is(:hover, :focus-visible) {
+  background-color: var(--nav-hover);
+  color: var(--ink);
 }
-
+.main-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 @media (prefers-reduced-motion: reduce) {
+  .main-nav a,
   .writing-nav-panel,
   .writing-nav[data-open] .writing-nav-panel {
     transition: none;
@@ -1758,7 +1772,8 @@ a.home-featured:hover h3 {
 /* ---------- 响应式 ---------- */
 @media (max-width: 1000px) {
   .main-nav {
-    gap: 20px;
+    --nav-pad: 8px;
+    gap: 4px;
   }
 }
 @media (max-width: 900px) {
@@ -1823,16 +1838,14 @@ a.home-featured:hover h3 {
     grid-row: 2;
     justify-self: stretch;
     justify-content: space-between;
-    gap: 12px;
+    --nav-pad: 6px;
+    gap: 0;
     margin: 12px 0 0;
     padding: 0;
   }
   .main-nav a {
-    padding: 7px 0 12px;
+    min-height: 36px;
     font-size: 13px;
-  }
-  .main-nav a[aria-current='page']::after {
-    bottom: 6px;
   }
   .home-page {
     padding: 0 20px;
@@ -2119,9 +2132,6 @@ a.home-featured:hover h3 {
   }
   .reading-cover {
     aspect-ratio: 4 / 2.1;
-  }
-  .main-nav {
-    gap: 9px;
   }
   .main-nav a {
     font-size: 12px;
