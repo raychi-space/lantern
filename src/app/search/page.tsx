@@ -81,7 +81,7 @@ export default async function SearchPage({
         </form>
         {invalid && (
           <p id="search-error" role="alert">
-            请输入 2～200 个字符的关键词。
+            请输入 2～200 个字符。汉字或假名需连续输入至少两个。
           </p>
         )}
         <div className="search-toolbar">
