@@ -7,6 +7,9 @@ export async function readingShelf(): Promise<ReadingShelf> {
   return result
 }
 
-export async function readingDiscovery(query: URLSearchParams): Promise<DiscoveryPage | null> {
-  return publicApi<DiscoveryPage>('reading/discovery?' + query, 5000)
+export async function readingDiscovery(
+  query: URLSearchParams,
+  timeout = 5000,
+): Promise<DiscoveryPage | null> {
+  return publicApi<DiscoveryPage>('reading/discovery?' + query, timeout)
 }
