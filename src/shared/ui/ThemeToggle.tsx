@@ -1,23 +1,73 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const STORAGE_KEY = 'lantern-theme'
 
 export function ThemeToggle() {
   const [light, setLight] = useState(true)
+  const targetRef = useRef(true)
+  const transitionRef = useRef<ViewTransition | null>(null)
+
   useEffect(() => {
     setLight(document.documentElement.dataset.theme !== 'dark')
+    return () => {
+      if (!transitionRef.current) return
+      transitionRef.current.skipTransition()
+      transitionRef.current = null
+      delete document.documentElement.dataset.curtain
+    }
   }, [])
 
-  function toggle() {
-    const next = !light
-    setLight(next)
-    document.documentElement.dataset.theme = next ? 'light' : 'dark'
+  function applyTheme() {
+    const next = targetRef.current ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    setLight(targetRef.current)
     try {
-      localStorage.setItem(STORAGE_KEY, next ? 'light' : 'dark')
+      localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      /* 隐私模式下忽略 */
+      /* 隐私模式下仍可切换本页配色。 */
+    }
+  }
+
+  function toggle() {
+    const root = document.documentElement
+    const active = transitionRef.current
+    if (active) {
+      // A second click can arrive before the first snapshot has been captured.
+      targetRef.current = !targetRef.current
+      active.skipTransition()
+      applyTheme()
+      return
+    }
+
+    targetRef.current = root.dataset.theme === 'dark'
+    if (
+      !document.startViewTransition ||
+      document.activeViewTransition ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      applyTheme()
+      return
+    }
+
+    root.dataset.curtain = targetRef.current ? 'open' : 'draw'
+    try {
+      const transition = document.startViewTransition(() => {
+        if (transitionRef.current === transition) applyTheme()
+      })
+      transitionRef.current = transition
+      const finish = () => {
+        if (transitionRef.current !== transition) return
+        transitionRef.current = null
+        delete root.dataset.curtain
+      }
+      // Skipping the animation rejects ready, while the theme update still runs.
+      transition.ready.catch(() => {})
+      transition.finished.then(finish, finish)
+    } catch {
+      delete root.dataset.curtain
+      applyTheme()
     }
   }
 

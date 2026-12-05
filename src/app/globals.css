@@ -545,6 +545,97 @@ a.chip:hover {
     transform: translateX(-64px);
   }
 }
+/* 主题帘只作用于主题按钮发起的过渡。 */
+html[data-curtain] {
+  --curtain-motion: 650ms cubic-bezier(0.45, 0, 0.18, 1);
+  --curtain-from: inset(0 0 100%);
+  --fold-height: clamp(24px, 5dvh, 56px);
+  --fold-top: -100%;
+  --fold-bottom: calc(100dvh - 100%);
+  --fold-from: var(--fold-top);
+  --fold-to: var(--fold-bottom);
+}
+html[data-curtain='open'] {
+  --curtain-from: inset(100% 0 0);
+  --fold-from: var(--fold-bottom);
+  --fold-to: var(--fold-top);
+}
+html[data-curtain] body::after {
+  content: '';
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: var(--fold-height);
+  pointer-events: none;
+  view-transition-name: curtain-fold;
+}
+html[data-curtain]::view-transition-group(root),
+html[data-curtain]::view-transition-image-pair(root),
+html[data-curtain]::view-transition-old(root) {
+  animation: none;
+}
+html[data-curtain]::view-transition-group(root),
+html[data-curtain]::view-transition-old(root) {
+  z-index: 0;
+}
+html[data-curtain]::view-transition-old(root),
+html[data-curtain]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+html[data-curtain]::view-transition-new(root) {
+  z-index: 1;
+  animation: curtain-reveal var(--curtain-motion) both;
+}
+html[data-curtain]::view-transition-image-pair(curtain-fold) {
+  display: none;
+}
+html[data-curtain]::view-transition-group(curtain-fold) {
+  z-index: 1;
+  width: 100%;
+  height: var(--fold-height);
+  transform-origin: 0 0;
+  background:
+    linear-gradient(
+      0deg,
+      transparent 0 27%,
+      rgb(0 0 0 / 0.14) 30%,
+      transparent 36% 66%,
+      rgb(0 0 0 / 0.08) 70%,
+      transparent 77%
+    ),
+    linear-gradient(
+      0deg,
+      rgb(5 15 23 / 0.28),
+      rgb(196 211 216 / 0.24) 13%,
+      rgb(5 18 28 / 0.18) 34%,
+      rgb(163 186 197 / 0.1) 53%,
+      transparent
+    );
+  animation: curtain-fold-travel var(--curtain-motion) both;
+}
+@keyframes curtain-reveal {
+  from {
+    clip-path: var(--curtain-from);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes curtain-fold-travel {
+  from {
+    transform: translateY(var(--fold-from));
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(var(--fold-to));
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
