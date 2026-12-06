@@ -4,13 +4,12 @@ import { Suspense } from 'react'
 import { PublicPageView } from '@/shared/ui/PublicPageView'
 import { siteSettings, publicLinks, externalLink, SocialLinks } from '@/features/contents'
 import { SiteNav } from '@/shared/ui/SiteNav'
+import { ThemeInit } from '@/shared/ui/ThemeInit'
 import { ThemeToggle } from '@/shared/ui/ThemeToggle'
 import { BrandMark } from '@/shared/ui/BrandMark'
 import { siteOrigin, siteUrl } from '@/shared/seo/site-url'
 import 'katex/dist/katex.min.css'
 import './globals.css'
-
-const themeInit = `try{if(localStorage.getItem('lantern-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await siteSettings()
@@ -34,7 +33,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Suspense fallback={null}>
           <PublicPageView />
         </Suspense>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <ThemeInit />
         <div className="site-shell">
           <div className="paper-texture" aria-hidden="true" />
           <header className="site-header">

@@ -11,11 +11,11 @@ export default function MorePage() {
   return (
     <PageTransition>
       <main className="inner-page">
-        <PageIntro kicker="MORE" title="更多">
-          <p>
-            其他内容会在这里相遇。现在可以先阅读<Link href="/archive">回顾</Link>。
-          </p>
-        </PageIntro>
+        <PageIntro kicker="MORE" title="更多" />
+        <nav className="more-links" aria-label="更多入口">
+          <Link href="/archive">回顾</Link>
+          <a href={`${process.env.RAYCHI_BASE_PATH ?? ''}/feed.xml`}>订阅 RSS</a>
+        </nav>
       </main>
     </PageTransition>
   )

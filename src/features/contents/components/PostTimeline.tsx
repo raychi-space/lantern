@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { contentPath, firstSentence } from '../api'
+import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
 import { ChipLink } from '@/shared/ui/Chip'
 
 const month = new Intl.DateTimeFormat('zh-CN', {
@@ -21,9 +22,12 @@ const clock = new Intl.DateTimeFormat('zh-CN', {
 export function PostTimeline({
   items,
   linkToDetail = true,
+  origin,
 }: {
   items: PublicContent[]
   linkToDetail?: boolean
+  /** Entry the reader returns to after opening a post from this timeline. */
+  origin?: ReadingOrigin
 }) {
   let currentMonth = ''
   return (
@@ -33,6 +37,12 @@ export function PostTimeline({
         const label = month.format(published)
         const showMonth = label !== currentMonth
         currentMonth = label
+        // The row the reader activated, so the return link can land on it again.
+        const anchor = linkToDetail && origin ? resultAnchorId(item.id) : undefined
+        const href =
+          anchor && origin
+            ? contentHrefWithOrigin(contentPath(item), { ...origin, anchor })
+            : contentPath(item)
         return (
           <div className="timeline-group" key={item.id}>
             {showMonth && <h2 className="timeline-month">{label}</h2>}
@@ -47,7 +57,8 @@ export function PostTimeline({
                     <h3>
                       {linkToDetail ? (
                         <Link
-                          href={contentPath(item)}
+                          href={href}
+                          id={anchor}
                           className="post-text-link"
                           transitionTypes={['nav-forward']}
                         >
@@ -60,7 +71,8 @@ export function PostTimeline({
                   )}
                   {linkToDetail && !item.title && (
                     <Link
-                      href={contentPath(item)}
+                      href={href}
+                      id={anchor}
                       className="post-text-link"
                       transitionTypes={['nav-forward']}
                     >

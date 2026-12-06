@@ -8,6 +8,7 @@ import { externalLink, publicLinks } from '../links'
 import { SocialLinks } from './SocialLinks'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { ContentCard } from './ContentCard'
+import { ReadingReturnFocus } from './ReadingReturnFocus'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { PostTimeline } from './PostTimeline'
 
@@ -24,7 +25,7 @@ function LatestWriting({ items, minimum }: { items: PublicContent[]; minimum: nu
         <div className="article-list home-writing-list" data-minimum={minimum}>
           {items.map((item, index) => (
             <div key={item.id} hidden={index >= minimum}>
-              <ContentCard item={item} />
+              <ContentCard item={item} origin={{ route: '/' }} />
             </div>
           ))}
         </div>
@@ -69,6 +70,7 @@ export function HomePage({
   return (
     <PageTransition>
       <HomeFrame>
+        <ReadingReturnFocus />
         <section className="home-intro-grid" aria-label="站主介绍与最近内容">
           <div className="home-profile-slot">
             <div className="home-profile">
@@ -124,7 +126,7 @@ export function HomePage({
             <h2 id="home-posts-title">帖子</h2>
           </div>
           {visiblePosts.length ? (
-            <PostTimeline items={visiblePosts} />
+            <PostTimeline items={visiblePosts} origin={{ route: '/' }} />
           ) : (
             <EmptyState inline>最近还没有帖子。</EmptyState>
           )}

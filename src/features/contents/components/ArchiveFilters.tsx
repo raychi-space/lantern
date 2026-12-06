@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { archiveHref, type ArchiveQuery, type ArticleFilters } from '../archive-query'
 
@@ -14,6 +14,7 @@ type Options = Record<keyof ArticleFilters, string[] | null>
 
 export function ArchiveFilters({ query, options }: { query: ArchiveQuery; options: Options }) {
   const router = useRouter()
+  const [retrying, startRetry] = useTransition()
   const dialog = useRef<HTMLDialogElement>(null)
   const dialogId = useId()
   const [filter, setFilter] = useState<Filter>(filters[0])
@@ -72,7 +73,18 @@ export function ArchiveFilters({ query, options }: { query: ArchiveQuery; option
               关闭
             </button>
           </header>
-          {names === null && <p>暂时无法加载筛选选项。</p>}
+          {names === null && (
+            <div className="archive-filter-error">
+              <p role="status">暂时无法加载筛选选项。</p>
+              <button
+                type="button"
+                disabled={retrying}
+                onClick={() => startRetry(() => router.refresh())}
+              >
+                {retrying ? '正在重试…' : '重试'}
+              </button>
+            </div>
+          )}
           <div className="archive-filter-options">
             <button
               type="button"

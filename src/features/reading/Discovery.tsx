@@ -1,4 +1,6 @@
-import Link from 'next/link'
+import { FilterLinks } from '@/shared/ui/FilterLinks'
+import { Pagination } from '@/shared/ui/Pagination'
+import { RetryLink } from '@/shared/ui/RetryLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import type { DiscoveryEntry, DiscoveryPage } from './types'
 import { SourceDisclosure } from './SourceDisclosure'
@@ -42,46 +44,40 @@ function Entries({ items }: { items: DiscoveryEntry[] }) {
   )
 }
 
-export function Discovery({ data }: { data: DiscoveryPage }) {
+export function Discovery({ data, retryHref }: { data: DiscoveryPage; retryHref: string }) {
   const report = data.report
   return (
     <>
-      <nav className="discovery-tabs" aria-label="拾阅内容">
-        {(
+      <FilterLinks
+        label="拾阅内容"
+        items={(
           [
             ['hot', '热榜'],
             ['latest', '最新'],
             ['reports', '汇总'],
           ] as const
-        ).map(([view, label]) => (
-          <Link
-            key={view}
-            href={href({ view })}
-            aria-current={data.view === view ? 'page' : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+        ).map(([view, label]) => ({
+          label,
+          href: href({ view }),
+          current: data.view === view,
+        }))}
+      />
       {data.view === 'reports' && (
         <div className="discovery-report-controls">
-          <nav className="discovery-periods" aria-label="汇总周期">
-            {(
+          <FilterLinks
+            label="汇总周期"
+            items={(
               [
                 ['daily', '日刊'],
                 ['weekly', '周刊'],
                 ['monthly', '月刊'],
               ] as const
-            ).map(([period, label]) => (
-              <Link
-                key={period}
-                href={href({ view: 'reports', period })}
-                aria-current={data.period === period ? 'page' : undefined}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+            ).map(([period, label]) => ({
+              label,
+              href: href({ view: 'reports', period }),
+              current: data.period === period,
+            }))}
+          />
           {data.issues.length > 0 && (
             <form action={`${process.env.RAYCHI_BASE_PATH ?? ''}/reading`}>
               <input type="hidden" name="view" value="reports" />
@@ -103,17 +99,9 @@ export function Discovery({ data }: { data: DiscoveryPage }) {
         </div>
       )}
       {!data.available ? (
-        <div role="status">
-          <EmptyState>暂时无法加载拾阅，请稍后刷新。</EmptyState>
-          <a
-            href={`${process.env.RAYCHI_BASE_PATH ?? ''}${href({
-              view: data.view,
-              ...(data.view === 'reports' ? { period: data.period, key: data.key } : {}),
-            })}`}
-          >
-            重试
-          </a>
-        </div>
+        <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
+          暂时无法加载拾阅。
+        </EmptyState>
       ) : (
         <>
           {data.stale && (
@@ -154,12 +142,11 @@ export function Discovery({ data }: { data: DiscoveryPage }) {
             <EmptyState>还没有新内容，过会儿再来看看。</EmptyState>
           )}
           {data.nextCursor && (
-            <Link
-              className="discovery-next"
-              href={href({ view: 'latest', cursor: data.nextCursor })}
-            >
-              查看更多
-            </Link>
+            <Pagination
+              label="拾阅分页"
+              next={href({ view: 'latest', cursor: data.nextCursor })}
+              nextLabel="查看更多"
+            />
           )}
         </>
       )}
