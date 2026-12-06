@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/features/contents'
-import { Discovery, readingDiscovery, readingShelf } from '@/features/reading'
-import { ReadingCards } from './ReadingCards'
+import { Discovery, readingDiscovery } from '@/features/reading'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { RetryLink } from '@/shared/ui/RetryLink'
@@ -30,6 +29,9 @@ export default async function ReadingPage({
   try {
     discovery = await readingDiscovery(query)
   } catch {
+    discovery = null
+  }
+  if (discovery?.mode !== 'aihot') {
     return (
       <PageTransition>
         <main className="inner-page discovery-page">
@@ -46,23 +48,11 @@ export default async function ReadingPage({
       </PageTransition>
     )
   }
-  if (discovery?.mode === 'aihot')
-    return (
-      <PageTransition>
-        <main className="inner-page discovery-page">
-          <PageIntro kicker="READING" title="拾阅" />
-          <Discovery data={discovery} retryHref={retryHref} />
-        </main>
-      </PageTransition>
-    )
-  const shelf = await readingShelf()
   return (
     <PageTransition>
-      <main className="inner-page">
-        <PageIntro kicker="READING" title="拾阅">
-          <p>从持续关注的优秀博客中，拾取最近 {shelf.displayDays} 天值得读的文章。</p>
-        </PageIntro>
-        <ReadingCards sources={shelf.sources} displayDays={shelf.displayDays} />
+      <main className="inner-page discovery-page">
+        <PageIntro kicker="READING" title="拾阅" />
+        <Discovery data={discovery} retryHref={retryHref} />
       </main>
     </PageTransition>
   )
