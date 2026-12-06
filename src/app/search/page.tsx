@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { searchOffset } from '@/shared/lib/search-offset'
 import { search } from '@/features/search/api'
+import { invalidSearchMessage, snippetParts } from '@/features/search/presentation'
 import {
   contentHrefWithOrigin,
   pageMetadata,
@@ -33,14 +34,9 @@ function searchHref(q: string, type: string, offset = 0) {
 }
 
 function Snippet({ text, query }: { text: string; query: string }) {
-  const needle = query.trim()
-  if (!needle) return text
-  return text.split(needle).map((part, index) => (
-    <span key={index}>
-      {index > 0 && <mark>{needle}</mark>}
-      {part}
-    </span>
-  ))
+  return snippetParts(text, query).map((part, index) =>
+    part.match ? <mark key={index}>{part.text}</mark> : part.text,
+  )
 }
 
 export default async function SearchPage({
@@ -81,7 +77,7 @@ export default async function SearchPage({
         </form>
         {invalid && (
           <p id="search-error" role="alert">
-            请输入 2～200 个字符。汉字或假名需连续输入至少两个。
+            {invalidSearchMessage(q)}
           </p>
         )}
         <div className="search-toolbar">
