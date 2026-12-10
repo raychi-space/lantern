@@ -424,23 +424,6 @@ a.chip:hover {
   font-size: 13px;
   font-weight: 600;
 }
-.more-links {
-  display: grid;
-  max-width: 42rem;
-  border-block-start: 1px solid var(--line);
-}
-.more-links a {
-  display: flex;
-  align-items: center;
-  min-height: 54px;
-  padding-inline: 4px;
-  border-block-end: 1px solid var(--line);
-  color: var(--ink);
-  font-weight: 550;
-}
-.more-links a:is(:focus-visible, :hover) {
-  background: var(--accent-soft);
-}
 .archive-filter-error {
   display: flex;
   align-items: center;
@@ -1909,7 +1892,7 @@ a.home-featured:hover h3 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* ---------- 404 / 更多 ---------- */
+/* ---------- 404 ---------- */
 .not-found {
   min-height: calc(100vh - 180px);
   display: flex;
