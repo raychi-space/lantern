@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import type { SiteLink } from '@/shared/types/navigation'
 
-const primaryPaths = ['/', '/writing', '/archive', '/reading', '/more']
+const primaryPaths = ['/', '/writing', '/archive', '/reading']
 
 function WritingNavItem({
   children,

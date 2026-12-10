@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const settings = await siteSettings()
   const secondaryLinks = publicLinks(settings.navigation).filter(
-    (link) => !['/', '/posts', '/writing', '/thoughts', '/archive'].includes(link.href),
+    (link) => !['/', '/posts', '/writing', '/thoughts', '/archive', '/more'].includes(link.href),
   )
   const footerLinks = publicLinks([...secondaryLinks, ...settings.contacts, ...settings.accounts])
   return (
