@@ -1,6 +1,16 @@
+import 'server-only'
 import { cache } from 'react'
 
 const base = process.env.RAYCHI_API_URL ?? 'http://127.0.0.1:8080'
+
+export class PublicApiError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`Public API returned ${status}`)
+    this.name = 'PublicApiError'
+    this.status = status
+  }
+}
 
 export const publicApi = cache(async function publicApi<T>(
   path: string,
@@ -11,6 +21,6 @@ export const publicApi = cache(async function publicApi<T>(
     signal: AbortSignal.timeout(timeout),
   })
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(`Public API returned ${response.status}`)
+  if (!response.ok) throw new PublicApiError(response.status)
   return response.json() as Promise<T>
 })

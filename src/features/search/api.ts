@@ -1,4 +1,6 @@
 import 'server-only'
+import { PublicApiError, publicApi } from '@/shared/api/publicApi'
+
 export type SearchHit = {
   id: string
   version: number
@@ -9,18 +11,17 @@ export type SearchHit = {
   href: string
 }
 export type SearchResult = { hits: SearchHit[]; nextOffset: number | null }
+
 export async function search(
   params: URLSearchParams,
 ): Promise<{ result?: SearchResult; error?: 'invalid' | 'unavailable' }> {
   try {
-    const response = await fetch(
-      `${process.env.RAYCHI_API_URL ?? 'http://127.0.0.1:8080'}/api/v1/public/search?${params}`,
-      { cache: 'no-store', signal: AbortSignal.timeout(5000) },
-    )
-    if (response.status === 400) return { error: 'invalid' }
-    if (!response.ok) return { error: 'unavailable' }
-    return { result: (await response.json()) as SearchResult }
-  } catch {
+    const result = await publicApi<SearchResult>(`search?${params}`)
+    return result ? { result } : { error: 'unavailable' }
+  } catch (error) {
+    if (error instanceof PublicApiError && error.status === 400) {
+      return { error: 'invalid' }
+    }
     return { error: 'unavailable' }
   }
 }
