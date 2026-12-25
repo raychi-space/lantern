@@ -1,16 +1,11 @@
 import type { PublicContent } from '../types'
 import Link from 'next/link'
+import { formatShanghaiShortDate } from '@/shared/lib/date'
 import { contentPath, firstSentence, typeNames } from '../api'
 import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
 import { GeneratedArticleCover } from './GeneratedArticleCover'
 
-const date = (value: string) =>
-  new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(value))
+const date = formatShanghaiShortDate
 
 export function ContentCard({
   item,

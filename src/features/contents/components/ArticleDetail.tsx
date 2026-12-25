@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { formatShanghaiLongDate } from '@/shared/lib/date'
 import { archiveHref } from '../archive-query'
 import Markdown from 'react-markdown'
 import { PageTransition } from '@/shared/ui/PageTransition'
@@ -41,14 +42,7 @@ export function ArticleDetail({
           <h1>{item.title}</h1>
           {item.summary && <p className="article-summary">{item.summary}</p>}
           <div className="article-meta">
-            <time dateTime={item.publishedAt}>
-              {new Intl.DateTimeFormat('zh-CN', {
-                timeZone: 'Asia/Shanghai',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              }).format(new Date(item.publishedAt))}
-            </time>
+            <time dateTime={item.publishedAt}>{formatShanghaiLongDate(item.publishedAt)}</time>
             {item.category && (
               <Link href={archiveHref({ articlesCategory: item.category })} prefetch={false}>
                 {item.category}

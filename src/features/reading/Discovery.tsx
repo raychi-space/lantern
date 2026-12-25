@@ -2,16 +2,11 @@ import { FilterLinks } from '@/shared/ui/FilterLinks'
 import { Pagination } from '@/shared/ui/Pagination'
 import { RetryLink } from '@/shared/ui/RetryLink'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { formatShanghaiSlashDate } from '@/shared/lib/date'
 import type { DiscoveryEntry, DiscoveryPage } from './types'
 import { SourceDisclosure } from './SourceDisclosure'
 
-const date = (value: string) =>
-  new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(value))
+const date = formatShanghaiSlashDate
 const href = (query: Record<string, string>) => '/reading?' + new URLSearchParams(query)
 
 function Entries({ items }: { items: DiscoveryEntry[] }) {
