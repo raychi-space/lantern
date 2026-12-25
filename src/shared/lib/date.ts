@@ -1,25 +1,34 @@
-const shanghaiDateFormatter = new Intl.DateTimeFormat('en-CA', {
+const slashDateFormatter = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
 })
 
-const shanghaiZhDateFormatter = new Intl.DateTimeFormat('zh-CN', {
+const shortDateFormatter = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
-  month: 'numeric',
+  month: 'short',
   day: 'numeric',
 })
 
-export function formatShanghaiDate(value: string | Date): string {
+const longDateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+
+function formatWith(formatter: Intl.DateTimeFormat, value: string | Date): string {
   const date = typeof value === 'string' ? new Date(value) : value
   if (Number.isNaN(date.getTime())) return ''
-  return shanghaiDateFormatter.format(date)
+  return formatter.format(date)
 }
 
-export function formatShanghaiZhDate(value: string | Date): string {
-  const date = typeof value === 'string' ? new Date(value) : value
-  if (Number.isNaN(date.getTime())) return ''
-  return shanghaiZhDateFormatter.format(date)
-}
+export const formatShanghaiSlashDate = (value: string | Date) =>
+  formatWith(slashDateFormatter, value)
+
+export const formatShanghaiShortDate = (value: string | Date) =>
+  formatWith(shortDateFormatter, value)
+
+export const formatShanghaiLongDate = (value: string | Date) => formatWith(longDateFormatter, value)

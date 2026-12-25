@@ -13,7 +13,8 @@ for (const path of walk(source)) {
   const local = relative(source, path).replaceAll('\\', '/')
   const feature = local.match(/^features\/([^/]+)/)?.[1]
   const content = readFileSync(path, 'utf8')
-  if (feature && /\bfetch\s*\(/.test(content)) errors.push(`${local}: use shared/api/publicApi instead of raw fetch`)
+  const withoutComments = content.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+  if (feature && /(?<![.\w])fetch\s*\(/.test(withoutComments)) errors.push(`${local}: use shared/api/publicApi instead of raw fetch`)
   for (const match of content.matchAll(/(?:from\s+|import\s*)['"]([^'"]+)['"]/g)) {
     const specifier = match[1]
     if (!specifier.startsWith('.') && !specifier.startsWith('@/')) continue

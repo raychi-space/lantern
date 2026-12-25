@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { formatShanghaiSlashDate } from '@/shared/lib/date'
 import { contentPath, contents, firstSentence, names } from '../api'
 import { archiveHref, filterValue } from '../archive-query'
 import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
@@ -30,13 +31,7 @@ const sortId = (value?: string): SortId =>
   value === 'oldest' || value === 'title' ? value : 'latest'
 const archivePageSize = 50
 
-const date = (value: string) =>
-  new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(value))
+const date = formatShanghaiSlashDate
 
 const pageOf = (value?: string) =>
   /^\d+$/.test(value ?? '') && Number(value) > 0 && Number(value) <= 1000000 ? Number(value) : 1
