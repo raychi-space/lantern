@@ -9,6 +9,9 @@ export type SearchHit = {
   snippet: string
   score: number
   href: string
+  bodyMarkdown?: string | null
+  publishedAt?: string | null
+  tags?: string[] | null
 }
 export type SearchResult = { hits: SearchHit[]; nextOffset: number | null }
 

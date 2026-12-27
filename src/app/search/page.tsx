@@ -5,10 +5,12 @@ import { invalidSearchMessage, snippetParts } from '@/features/search/presentati
 import {
   contentHrefWithOrigin,
   pageMetadata,
+  PostBody,
   ReadingReturnFocus,
   type ReadingOrigin,
   resultAnchorId,
 } from '@/features/contents'
+import { formatShanghaiDateTime } from '@/shared/lib/date'
 import { PageIntro } from '@/shared/ui/PageIntro'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { FilterLinks } from '@/shared/ui/FilterLinks'
@@ -105,6 +107,28 @@ export default async function SearchPage({
           <div className="search-results">
             {result.hits.map((hit) => {
               const anchor = resultAnchorId(hit.id)
+              if (hit.type === 'post') {
+                const postText = hit.bodyMarkdown?.trim() || hit.snippet
+                return (
+                  <article id={anchor} key={hit.id} className="search-result search-result-post">
+                    <div className="search-post-head">
+                      {!type && <span className="eyebrow">帖子</span>}
+                      {hit.publishedAt && (
+                        <time dateTime={hit.publishedAt} className="search-post-time">
+                          {formatShanghaiDateTime(hit.publishedAt)}
+                        </time>
+                      )}
+                    </div>
+                    <div className="search-post-body">
+                      <PostBody
+                        markdown={postText}
+                        tagBasePath="/posts"
+                        highlightText={(text) => <Snippet text={text} query={q} />}
+                      />
+                    </div>
+                  </article>
+                )
+              }
               return (
                 <Link
                   href={contentHrefWithOrigin(hit.href, { ...origin, anchor })}
@@ -112,9 +136,7 @@ export default async function SearchPage({
                   key={hit.id}
                   className="search-result"
                 >
-                  {!type && (
-                    <span className="eyebrow">{hit.type === 'article' ? '文章' : '帖子'}</span>
-                  )}
+                  {!type && <span className="eyebrow">文章</span>}
                   <h2>{hit.title}</h2>
                   <p>
                     <Snippet text={hit.snippet} query={q} />

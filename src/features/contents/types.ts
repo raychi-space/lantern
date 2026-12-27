@@ -17,6 +17,7 @@ export type PublicContent = {
   publicUpdatedAt: string
 }
 export type Page<T> = { items: T[]; page: number; pageSize: number; total: number }
+export type ContentMonth = { month: string; count: number }
 export type RelatedArticle = Pick<
   PublicContent,
   'id' | 'slug' | 'title' | 'summary' | 'category' | 'publishedAt'

@@ -1,4 +1,11 @@
-import type { ContentType, PublicContent, Page, SiteSettings, RelatedArticle } from './types'
+import type {
+  ContentMonth,
+  ContentType,
+  PublicContent,
+  Page,
+  SiteSettings,
+  RelatedArticle,
+} from './types'
 
 import { publicApi } from '@/shared/api/publicApi'
 
@@ -10,6 +17,8 @@ export async function contents(
     category?: string
     tag?: string
     sort?: string
+    month?: string
+    monthMode?: 'until' | 'exact'
   } = {},
 ): Promise<Page<PublicContent>> {
   const query = new URLSearchParams({
@@ -20,9 +29,19 @@ export async function contents(
   if (options.category) query.set('category', options.category)
   if (options.tag) query.set('tag', options.tag)
   if (options.sort) query.set('sort', options.sort)
+  if (options.month) query.set('month', options.month)
+  if (options.monthMode) query.set('monthMode', options.monthMode)
   const result = await publicApi<Page<PublicContent>>(`contents?${query}`)
   if (!result) throw new Error('Content API unavailable')
   return result
+}
+
+export async function contentMonths(
+  options: { type?: ContentType; tag?: string } = {},
+): Promise<ContentMonth[]> {
+  const query = new URLSearchParams({ type: options.type ?? 'POST' })
+  if (options.tag) query.set('tag', options.tag)
+  return (await publicApi<ContentMonth[]>(`contents/months?${query}`)) ?? []
 }
 
 export async function content(type: ContentType, slug: string): Promise<PublicContent | null> {
@@ -56,8 +75,8 @@ export async function names(kind: 'categories' | 'tags'): Promise<string[]> {
 }
 
 export function contentPath(item: Pick<PublicContent, 'type' | 'slug'>): string {
-  const prefix = { ARTICLE: '/writing', POST: '/posts' }[item.type]
-  return `${prefix}/${encodeURIComponent(item.slug)}`
+  if (item.type === 'POST') return '/posts'
+  return `/writing/${encodeURIComponent(item.slug)}`
 }
 
 export const typeNames: Record<ContentType, string> = { ARTICLE: '文章', POST: '帖子' }
