@@ -13,9 +13,7 @@ import { ChipLink } from '@/shared/ui/Chip'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
 type Params = {
-  postsSort?: string
   articlesSort?: string
-  postsPage?: string
   articlesPage?: string
   articlesCategory?: string | string[]
   articlesTag?: string | string[]
@@ -38,26 +36,23 @@ const pageOf = (value?: string) =>
 
 function ArchiveRows({
   items,
-  compact = false,
   filtered = false,
   origin,
 }: {
   items: PublicContent[]
-  compact?: boolean
   filtered?: boolean
   origin?: ReadingOrigin
 }) {
   if (!items.length) {
     return (
       <EmptyState inline>
-        {filtered ? '没有符合筛选条件的文章。' : '这里还没有已发布内容。'}
+        {filtered ? '没有符合筛选条件的文章。' : '这里还没有已发布文章。'}
       </EmptyState>
     )
   }
   return (
-    <div className={compact ? 'archive-list archive-list-compact' : 'archive-list'}>
+    <div className="archive-list">
       {items.map((item) => {
-        // The row stays addressable so a return from the detail page finds it.
         const anchor = origin ? resultAnchorId(item.id) : undefined
         const href =
           anchor && origin
@@ -75,8 +70,7 @@ function ArchiveRows({
             <time dateTime={item.publishedAt}>{date(item.publishedAt)}</time>
             <span className="archive-entry-copy">
               <strong>{item.title || firstSentence(item.bodyMarkdown)}</strong>
-              {!compact && <small>{item.summary || firstSentence(item.bodyMarkdown)}</small>}
-              {compact && item.title && <small>{firstSentence(item.bodyMarkdown)}</small>}
+              <small>{item.summary || firstSentence(item.bodyMarkdown)}</small>
             </span>
           </Link>
         )
@@ -88,13 +82,18 @@ function ArchiveRows({
 export async function ArchivePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
   const articlesSort = sortId(params.articlesSort)
-  const postsSort = sortId(params.postsSort)
   const articlesPage = pageOf(params.articlesPage)
-  const postsPage = pageOf(params.postsPage)
   const articlesCategory = filterValue(params.articlesCategory)
   const articlesTag = filterValue(params.articlesTag)
-  const query = { articlesSort, postsSort, articlesPage, postsPage, articlesCategory, articlesTag }
-  const [articles, posts, categories, tags] = await Promise.all([
+  const query = {
+    articlesSort,
+    postsSort: 'latest' as const,
+    articlesPage,
+    postsPage: 1,
+    articlesCategory,
+    articlesTag,
+  }
+  const [articles, categories, tags] = await Promise.all([
     contents({
       type: 'ARTICLE',
       page: articlesPage,
@@ -103,22 +102,19 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
       category: articlesCategory,
       tag: articlesTag,
     }),
-    contents({ type: 'POST', page: postsPage, pageSize: archivePageSize, sort: postsSort }),
     names('categories').catch(() => null),
     names('tags').catch(() => null),
   ])
-  const sortLink = (kind: 'articles' | 'posts', next: SortId) =>
-    archiveHref({ ...query, [`${kind}Sort`]: next, [`${kind}Page`]: 1 })
-  const pageLink = (kind: 'articles' | 'posts', page: number) =>
-    archiveHref({ ...query, [`${kind}Page`]: page })
-  // Both threads return here with the sort, page and filters they were read in.
+  const sortLink = (next: SortId) => archiveHref({ ...query, articlesSort: next, articlesPage: 1 })
+  const pageLink = (page: number) => archiveHref({ ...query, articlesPage: page })
   const origin: ReadingOrigin = { route: '/archive', query }
+
   return (
     <PageTransition>
       <main className="inner-page archive-page">
-        <PageIntro kicker="ARCHIVE" title="回顾" />
+        <PageIntro kicker="ARCHIVE" title="文章归档" />
         <ReadingReturnFocus />
-        <div className="archive-columns">
+        <div className="archive-single">
           <section className="archive-col" id="articles" aria-labelledby="archive-articles-title">
             <div className="archive-col-head">
               <h2 id="archive-articles-title">文章</h2>
@@ -128,7 +124,7 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
               {sortOptions.map((option) => (
                 <ChipLink
                   key={option.id}
-                  href={sortLink('articles', option.id)}
+                  href={sortLink(option.id)}
                   active={articlesSort === option.id}
                   prefetch={false}
                 >
@@ -148,43 +144,10 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
             <Pagination
               label="文章分页"
               prefetch={false}
-              prev={articlesPage > 1 ? pageLink('articles', articlesPage - 1) : undefined}
+              prev={articlesPage > 1 ? pageLink(articlesPage - 1) : undefined}
               next={
                 articlesPage * articles.pageSize < articles.total
-                  ? pageLink('articles', articlesPage + 1)
-                  : undefined
-              }
-            />
-          </section>
-          <section
-            className="archive-col archive-col-posts"
-            id="posts"
-            aria-labelledby="archive-posts-title"
-          >
-            <div className="archive-col-head">
-              <h2 id="archive-posts-title">帖子</h2>
-              <span>{posts.total}</span>
-            </div>
-            <nav className="archive-sort" aria-label="帖子排序方式">
-              {sortOptions.map((option) => (
-                <ChipLink
-                  key={option.id}
-                  href={sortLink('posts', option.id)}
-                  active={postsSort === option.id}
-                  prefetch={false}
-                >
-                  {option.label}
-                </ChipLink>
-              ))}
-            </nav>
-            <ArchiveRows items={posts.items} compact origin={origin} />
-            <Pagination
-              label="帖子分页"
-              prefetch={false}
-              prev={postsPage > 1 ? pageLink('posts', postsPage - 1) : undefined}
-              next={
-                postsPage * posts.pageSize < posts.total
-                  ? pageLink('posts', postsPage + 1)
+                  ? pageLink(articlesPage + 1)
                   : undefined
               }
             />

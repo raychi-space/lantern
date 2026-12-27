@@ -4,10 +4,10 @@ import { siteUrl } from '@/shared/seo/site-url'
 import { xml } from '@/shared/seo/xml'
 
 export const sitemapPageSize = 50
-const staticPages = ['/', '/writing', '/posts', '/archive', '/reading']
+const staticPages = ['/', '/writing', '/posts', '/archive', '/archive/posts', '/reading']
 
 export async function sitemapIndex(): Promise<string> {
-  const result = await contents({ pageSize: sitemapPageSize })
+  const result = await contents({ type: 'ARTICLE', pageSize: sitemapPageSize })
   const count = Math.ceil(result.total / sitemapPageSize)
   if (!Number.isSafeInteger(count) || count < 0 || count > 49999) {
     throw new Error('Sitemap index exceeds supported size')
@@ -29,7 +29,7 @@ export async function sitemapPage(name: string): Promise<string | null> {
     if (!/^[1-9]\d{0,4}\.xml$/.test(name)) return null
     const page = Number(name.slice(0, -4))
     if (page > 49999) return null
-    const result = await contents({ page, pageSize: sitemapPageSize })
+    const result = await contents({ type: 'ARTICLE', page, pageSize: sitemapPageSize })
     if (!result.items.length) return null
     urls = result.items.map((item) => ({
       url: siteUrl(contentPath(item)),
@@ -56,7 +56,10 @@ function rssItem(item: PublicContent): string {
 }
 
 export async function rssFeed(): Promise<string> {
-  const [settings, result] = await Promise.all([siteSettings(), contents({ pageSize: 50 })])
+  const [settings, result] = await Promise.all([
+    siteSettings(),
+    contents({ type: 'ARTICLE', pageSize: 50 }),
+  ])
   const updated = result.items.reduce(
     (latest, item) => Math.max(latest, Date.parse(item.publicUpdatedAt)),
     0,

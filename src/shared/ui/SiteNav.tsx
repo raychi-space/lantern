@@ -7,21 +7,29 @@ import type { SiteLink } from '@/shared/types/navigation'
 
 const primaryPaths = ['/', '/writing', '/archive', '/reading']
 
-function WritingNavItem({
+function DropdownNavItem({
   children,
-  postsCurrent,
-  ...articleProps
-}: ComponentProps<typeof Link> & { postsCurrent: boolean }) {
+  subHref,
+  subLabel,
+  subId,
+  subCurrent,
+  ...parentProps
+}: ComponentProps<typeof Link> & {
+  subHref: string
+  subLabel: string
+  subId: string
+  subCurrent: boolean
+}) {
   const [open, setOpen] = useState(false)
   const group = useRef<HTMLSpanElement>(null)
-  const article = useRef<HTMLAnchorElement>(null)
-  const posts = useRef<HTMLAnchorElement>(null)
+  const parent = useRef<HTMLAnchorElement>(null)
+  const child = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
     if (!open) return
     function dismiss(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
-      if (document.activeElement === posts.current) article.current?.focus()
+      if (document.activeElement === child.current) parent.current?.focus()
       setOpen(false)
     }
     function outside(event: PointerEvent) {
@@ -44,7 +52,7 @@ function WritingNavItem({
         if (event.pointerType !== 'touch') setOpen(true)
       }}
       onPointerLeave={() => {
-        if (document.activeElement !== posts.current && !article.current?.matches(':focus-visible'))
+        if (document.activeElement !== child.current && !parent.current?.matches(':focus-visible'))
           setOpen(false)
       }}
       onBlur={(event) => {
@@ -52,10 +60,10 @@ function WritingNavItem({
       }}
     >
       <Link
-        {...articleProps}
-        ref={article}
+        {...parentProps}
+        ref={parent}
         aria-expanded={open}
-        aria-controls="writing-subnav"
+        aria-controls={subId}
         onFocus={(event) => {
           if (event.currentTarget.matches(':focus-visible')) setOpen(true)
         }}
@@ -64,20 +72,20 @@ function WritingNavItem({
           if (event.key !== 'ArrowDown') return
           event.preventDefault()
           setOpen(true)
-          requestAnimationFrame(() => posts.current?.focus())
+          requestAnimationFrame(() => child.current?.focus())
         }}
       >
         {children}
       </Link>
-      <span id="writing-subnav" className="writing-nav-panel" inert={!open}>
+      <span id={subId} className="writing-nav-panel" inert={!open}>
         <Link
-          ref={posts}
-          href="/posts"
-          aria-current={postsCurrent ? 'page' : undefined}
-          transitionTypes={postsCurrent ? undefined : ['nav-forward']}
+          ref={child}
+          href={subHref}
+          aria-current={subCurrent ? 'page' : undefined}
+          transitionTypes={subCurrent ? undefined : ['nav-forward']}
           onClick={() => setOpen(false)}
         >
-          帖子
+          {subLabel}
         </Link>
       </span>
     </span>
@@ -100,7 +108,12 @@ export function SiteNav({ configuredLinks }: { configuredLinks: SiteLink[] }) {
   return (
     <nav className="main-nav" aria-label="主导航">
       {links.map((link) => {
-        const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
+        const active =
+          link.href === '/'
+            ? pathname === '/'
+            : link.href === '/archive'
+              ? pathname === '/archive'
+              : pathname.startsWith(link.href)
         const targetIndex = primaryPaths.indexOf(link.href)
         const direction =
           active || currentIndex === -1
@@ -116,13 +129,30 @@ export function SiteNav({ configuredLinks }: { configuredLinks: SiteLink[] }) {
         }
         if (link.href === '/writing') {
           return (
-            <WritingNavItem
+            <DropdownNavItem
               key={`writing-nav-${pathname}`}
               {...linkProps}
-              postsCurrent={pathname === '/posts' || pathname.startsWith('/posts/')}
+              subId="writing-subnav"
+              subHref="/posts"
+              subLabel="帖子"
+              subCurrent={pathname === '/posts' || pathname.startsWith('/posts/')}
             >
               {link.label}
-            </WritingNavItem>
+            </DropdownNavItem>
+          )
+        }
+        if (link.href === '/archive') {
+          return (
+            <DropdownNavItem
+              key={`archive-nav-${pathname}`}
+              {...linkProps}
+              subId="archive-subnav"
+              subHref="/archive/posts"
+              subLabel="帖子归档"
+              subCurrent={pathname === '/archive/posts'}
+            >
+              {link.label}
+            </DropdownNavItem>
           )
         }
         return (
