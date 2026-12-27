@@ -11,6 +11,7 @@ import {
   resultAnchorId,
 } from '@/features/contents'
 import { formatShanghaiDateTime } from '@/shared/lib/date'
+import { ContentSwap } from '@/shared/ui/ContentSwap'
 import { PageIntro } from '@/shared/ui/PageIntro'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { FilterLinks } from '@/shared/ui/FilterLinks'
@@ -57,7 +58,7 @@ export default async function SearchPage({
   return (
     <PageTransition>
       <main className="inner-page search-page">
-        <PageIntro title="搜索" />
+        <PageIntro kicker="Search" title="搜索" />
         <ReadingReturnFocus />
         <form action={(process.env.RAYCHI_BASE_PATH ?? '') + '/search'} className="search-form">
           <label htmlFor="search-q" className="sr-only">
@@ -97,67 +98,69 @@ export default async function SearchPage({
             </span>
           )}
         </div>
-        {error === 'unavailable' ? (
-          <EmptyState role="alert" action={<RetryLink href={currentHref} />}>
-            搜索暂时不可用。
-          </EmptyState>
-        ) : invalid ? null : !q ? (
-          <EmptyState>输入关键词开始搜索。</EmptyState>
-        ) : result?.hits.length ? (
-          <div className="search-results">
-            {result.hits.map((hit) => {
-              const anchor = resultAnchorId(hit.id)
-              if (hit.type === 'post') {
-                const postText = hit.bodyMarkdown?.trim() || hit.snippet
+        <ContentSwap swapKey={`${q}|${type ?? ''}|${offset}`}>
+          {error === 'unavailable' ? (
+            <EmptyState role="alert" action={<RetryLink href={currentHref} />}>
+              搜索暂时不可用。
+            </EmptyState>
+          ) : invalid ? null : !q ? (
+            <EmptyState>输入关键词开始搜索。</EmptyState>
+          ) : result?.hits.length ? (
+            <div className="search-results">
+              {result.hits.map((hit) => {
+                const anchor = resultAnchorId(hit.id)
+                if (hit.type === 'post') {
+                  const postText = hit.bodyMarkdown?.trim() || hit.snippet
+                  return (
+                    <article id={anchor} key={hit.id} className="search-result search-result-post">
+                      <div className="search-post-head">
+                        {!type && <span className="eyebrow">帖子</span>}
+                        {hit.publishedAt && (
+                          <time dateTime={hit.publishedAt} className="search-post-time">
+                            {formatShanghaiDateTime(hit.publishedAt)}
+                          </time>
+                        )}
+                      </div>
+                      <div className="search-post-body">
+                        <PostBody
+                          markdown={postText}
+                          tagBasePath="/posts"
+                          highlightText={(text) => <Snippet text={text} query={q} />}
+                        />
+                      </div>
+                    </article>
+                  )
+                }
                 return (
-                  <article id={anchor} key={hit.id} className="search-result search-result-post">
-                    <div className="search-post-head">
-                      {!type && <span className="eyebrow">帖子</span>}
-                      {hit.publishedAt && (
-                        <time dateTime={hit.publishedAt} className="search-post-time">
-                          {formatShanghaiDateTime(hit.publishedAt)}
-                        </time>
-                      )}
-                    </div>
-                    <div className="search-post-body">
-                      <PostBody
-                        markdown={postText}
-                        tagBasePath="/posts"
-                        highlightText={(text) => <Snippet text={text} query={q} />}
-                      />
-                    </div>
-                  </article>
+                  <Link
+                    href={contentHrefWithOrigin(hit.href, { ...origin, anchor })}
+                    id={anchor}
+                    key={hit.id}
+                    className="search-result"
+                  >
+                    {!type && <span className="eyebrow">文章</span>}
+                    <h2>{hit.title}</h2>
+                    <p>
+                      <Snippet text={hit.snippet} query={q} />
+                    </p>
+                  </Link>
                 )
+              })}
+            </div>
+          ) : (
+            <EmptyState>没有找到匹配内容。可以换个关键词试试。</EmptyState>
+          )}
+          {result && (
+            <Pagination
+              label="搜索分页"
+              prev={offset ? searchHref(q, type ?? '') : undefined}
+              prevLabel="回到第一页"
+              next={
+                result.nextOffset != null ? searchHref(q, type ?? '', result.nextOffset) : undefined
               }
-              return (
-                <Link
-                  href={contentHrefWithOrigin(hit.href, { ...origin, anchor })}
-                  id={anchor}
-                  key={hit.id}
-                  className="search-result"
-                >
-                  {!type && <span className="eyebrow">文章</span>}
-                  <h2>{hit.title}</h2>
-                  <p>
-                    <Snippet text={hit.snippet} query={q} />
-                  </p>
-                </Link>
-              )
-            })}
-          </div>
-        ) : (
-          <EmptyState>没有找到匹配内容。可以换个关键词试试。</EmptyState>
-        )}
-        {result && (
-          <Pagination
-            label="搜索分页"
-            prev={offset ? searchHref(q, type ?? '') : undefined}
-            prevLabel="回到第一页"
-            next={
-              result.nextOffset != null ? searchHref(q, type ?? '', result.nextOffset) : undefined
-            }
-          />
-        )}
+            />
+          )}
+        </ContentSwap>
       </main>
     </PageTransition>
   )

@@ -7,29 +7,37 @@ import type { SiteLink } from '@/shared/types/navigation'
 
 const primaryPaths = ['/', '/writing', '/archive', '/reading']
 
+type DropdownItem = {
+  href: string
+  label: string
+  current: boolean
+}
+
 function DropdownNavItem({
   children,
-  subHref,
-  subLabel,
+  items,
   subId,
-  subCurrent,
+  pathname,
   ...parentProps
 }: ComponentProps<typeof Link> & {
-  subHref: string
-  subLabel: string
+  items: DropdownItem[]
   subId: string
-  subCurrent: boolean
+  pathname: string
 }) {
   const [open, setOpen] = useState(false)
   const group = useRef<HTMLSpanElement>(null)
   const parent = useRef<HTMLAnchorElement>(null)
-  const child = useRef<HTMLAnchorElement>(null)
+  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([])
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     if (!open) return
     function dismiss(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
-      if (document.activeElement === child.current) parent.current?.focus()
+      if (group.current?.contains(document.activeElement)) parent.current?.focus()
       setOpen(false)
     }
     function outside(event: PointerEvent) {
@@ -52,8 +60,7 @@ function DropdownNavItem({
         if (event.pointerType !== 'touch') setOpen(true)
       }}
       onPointerLeave={() => {
-        if (document.activeElement !== child.current && !parent.current?.matches(':focus-visible'))
-          setOpen(false)
+        if (!group.current?.contains(document.activeElement)) setOpen(false)
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
@@ -69,24 +76,43 @@ function DropdownNavItem({
         }}
         onClick={() => setOpen(false)}
         onKeyDown={(event) => {
-          if (event.key !== 'ArrowDown') return
-          event.preventDefault()
-          setOpen(true)
-          requestAnimationFrame(() => child.current?.focus())
+          if (event.key === 'ArrowDown') {
+            event.preventDefault()
+            setOpen(true)
+            requestAnimationFrame(() => itemRefs.current[0]?.focus())
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault()
+            setOpen(true)
+            requestAnimationFrame(() => itemRefs.current[items.length - 1]?.focus())
+          }
         }}
       >
         {children}
       </Link>
       <span id={subId} className="writing-nav-panel" inert={!open}>
-        <Link
-          ref={child}
-          href={subHref}
-          aria-current={subCurrent ? 'page' : undefined}
-          transitionTypes={subCurrent ? undefined : ['nav-forward']}
-          onClick={() => setOpen(false)}
-        >
-          {subLabel}
-        </Link>
+        {items.map((item, index) => (
+          <Link
+            key={item.href}
+            ref={(el) => {
+              itemRefs.current[index] = el
+            }}
+            href={item.href}
+            aria-current={item.current ? 'page' : undefined}
+            transitionTypes={item.current ? undefined : ['nav-forward']}
+            onClick={() => setOpen(false)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault()
+                itemRefs.current[(index + 1) % items.length]?.focus()
+              } else if (event.key === 'ArrowUp') {
+                event.preventDefault()
+                itemRefs.current[(index - 1 + items.length) % items.length]?.focus()
+              }
+            }}
+          >
+            {item.label}
+          </Link>
+        ))}
       </span>
     </span>
   )
@@ -96,67 +122,92 @@ export function SiteNav({ configuredLinks }: { configuredLinks: SiteLink[] }) {
   const pathname = usePathname()
   const links = primaryPaths.flatMap((path) => {
     const configured = configuredLinks.find((link) => link.href === path)
-    return configured
-      ? [configured]
-      : path === '/reading'
-        ? [{ label: '拾阅', href: '/reading' }]
-        : []
+    if (configured) {
+      const label =
+        configured.href === '/archive' && configured.label === '回顾' ? '归档' : configured.label
+      return [{ ...configured, label }]
+    }
+    return path === '/reading' ? [{ label: '拾阅', href: '/reading' }] : []
   })
   const currentIndex = primaryPaths.findIndex((path) =>
-    path === '/' ? pathname === '/' : pathname.startsWith(path),
+    path === '/'
+      ? pathname === '/'
+      : path === '/writing'
+        ? pathname.startsWith('/writing') || pathname === '/posts' || pathname.startsWith('/posts/')
+        : pathname.startsWith(path),
   )
   return (
     <nav className="main-nav" aria-label="主导航">
       {links.map((link) => {
-        const active =
-          link.href === '/'
-            ? pathname === '/'
-            : link.href === '/archive'
-              ? pathname === '/archive'
-              : pathname.startsWith(link.href)
         const targetIndex = primaryPaths.indexOf(link.href)
-        const direction =
-          active || currentIndex === -1
-            ? undefined
-            : targetIndex < currentIndex
-              ? ['nav-back']
-              : ['nav-forward']
-        const linkProps = {
-          href: link.href,
-          'aria-current': active ? ('page' as const) : undefined,
-          transitionTypes: direction,
-          className: active ? 'active' : undefined,
-        }
         if (link.href === '/writing') {
+          const isCurrent = pathname === '/writing' || pathname.startsWith('/writing/')
+          const isPosts = pathname === '/posts' || pathname.startsWith('/posts/')
+          const isActive = isCurrent || isPosts
+          const direction =
+            isActive || currentIndex === -1
+              ? undefined
+              : targetIndex < currentIndex
+                ? ['nav-back']
+                : ['nav-forward']
           return (
             <DropdownNavItem
-              key={`writing-nav-${pathname}`}
-              {...linkProps}
+              key="writing-nav"
+              href={link.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              className={isActive ? 'active' : undefined}
+              transitionTypes={direction}
               subId="writing-subnav"
-              subHref="/posts"
-              subLabel="帖子"
-              subCurrent={pathname === '/posts' || pathname.startsWith('/posts/')}
+              pathname={pathname}
+              items={[{ href: '/posts', label: '帖子', current: isPosts }]}
             >
               {link.label}
             </DropdownNavItem>
           )
         }
         if (link.href === '/archive') {
+          const isCurrent = pathname === '/archive'
+          const isArchivePosts = pathname === '/archive/posts'
+          const isActive = isCurrent || isArchivePosts
+          const direction =
+            isActive || currentIndex === -1
+              ? undefined
+              : targetIndex < currentIndex
+                ? ['nav-back']
+                : ['nav-forward']
           return (
             <DropdownNavItem
-              key={`archive-nav-${pathname}`}
-              {...linkProps}
+              key="archive-nav"
+              href={link.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              className={isActive ? 'active' : undefined}
+              transitionTypes={direction}
               subId="archive-subnav"
-              subHref="/archive/posts"
-              subLabel="帖子归档"
-              subCurrent={pathname === '/archive/posts'}
+              pathname={pathname}
+              items={[
+                { href: '/archive', label: '文章', current: isCurrent },
+                { href: '/archive/posts', label: '帖子', current: isArchivePosts },
+              ]}
             >
               {link.label}
             </DropdownNavItem>
           )
         }
+        const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
+        const direction =
+          active || currentIndex === -1
+            ? undefined
+            : targetIndex < currentIndex
+              ? ['nav-back']
+              : ['nav-forward']
         return (
-          <Link key={link.href} {...linkProps}>
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={active ? 'page' : undefined}
+            className={active ? 'active' : undefined}
+            transitionTypes={direction}
+          >
             {link.label}
           </Link>
         )

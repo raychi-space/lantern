@@ -1,7 +1,7 @@
 import { PostArchivePage, pageMetadata } from '@/features/contents'
 
 export async function generateMetadata() {
-  return pageMetadata('帖子归档', '/archive/posts', '按时间顺序回顾全部短帖。')
+  return pageMetadata('帖子归档', '/archive/posts', '按时间顺序归档全部短帖。')
 }
 
 export default async function ArchivePostsRoute({

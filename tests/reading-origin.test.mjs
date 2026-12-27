@@ -106,7 +106,7 @@ test('direct access and non-internal origins return to the deterministic list', 
   }
   assert.equal(readingReturnLabel({ route: '/' }), '← 返回首页')
   assert.equal(readingReturnLabel({ route: '/search' }), '← 返回搜索结果')
-  assert.equal(readingReturnLabel({ route: '/archive' }), '← 返回回顾')
+  assert.equal(readingReturnLabel({ route: '/archive' }), '← 返回归档')
   assert.equal(readingReturnLabel({ route: '/posts' }), DEFAULT_POST_RETURN_LABEL)
   // A post opened directly returns to its own timeline, never to the articles.
   assert.equal(readingReturnHref(null, DEFAULT_POST_RETURN_HREF), '/posts')

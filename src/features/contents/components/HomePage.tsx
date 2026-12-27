@@ -140,7 +140,7 @@ export function HomePage({
         {projects.length > 0 && (
           <section className="home-projects" aria-labelledby="projects-title">
             <div className="home-section-title">
-              <p className="eyebrow">IN PROGRESS</p>
+              <p className="eyebrow">In Progress</p>
               <h2 id="projects-title">最近在做</h2>
               {settings.projectIntro && <p>{settings.projectIntro}</p>}
             </div>

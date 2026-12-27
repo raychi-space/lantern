@@ -8,5 +8,5 @@ export async function generateMetadata({
 }) {
   const { articlesCategory, articlesTag } = await searchParams
   const filtered = Boolean(filterValue(articlesCategory) || filterValue(articlesTag))
-  return pageMetadata('回顾', '/archive', '按时间回顾已发布的文章和帖子。', !filtered)
+  return pageMetadata('文章归档', '/archive', '按时间归档已发布的文章。', !filtered)
 }

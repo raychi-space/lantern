@@ -6,6 +6,7 @@ import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../re
 import type { PublicContent } from '../types'
 import { ArchiveFilters } from './ArchiveFilters'
 import { ReadingReturnFocus } from './ReadingReturnFocus'
+import { ContentSwap } from '@/shared/ui/ContentSwap'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { PageIntro } from '@/shared/ui/PageIntro'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -103,7 +104,7 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
       tag: articlesTag,
     }),
     names('categories').catch(() => null),
-    names('tags').catch(() => null),
+    names('tags', { type: 'ARTICLE' }).catch(() => null),
   ])
   const sortLink = (next: SortId) => archiveHref({ ...query, articlesSort: next, articlesPage: 1 })
   const pageLink = (page: number) => archiveHref({ ...query, articlesPage: page })
@@ -112,45 +113,54 @@ export async function ArchivePage({ searchParams }: { searchParams: Promise<Para
   return (
     <PageTransition>
       <main className="inner-page archive-page">
-        <PageIntro kicker="ARCHIVE" title="文章归档" />
+        <PageIntro kicker="Archive Article" title="文章归档" />
         <ReadingReturnFocus />
+        <nav className="archive-mobile-switch" aria-label="归档切换">
+          <Link href="/archive" className="active" aria-current="page">
+            文章归档
+          </Link>
+          <Link href="/archive/posts">帖子归档</Link>
+        </nav>
         <div className="archive-single">
-          <section className="archive-col" id="articles" aria-labelledby="archive-articles-title">
-            <div className="archive-col-head">
-              <h2 id="archive-articles-title">文章</h2>
-              <span>{articles.total}</span>
+          <section className="archive-col" id="articles" aria-label="文章归档">
+            <div className="archive-toolbar">
+              <span className="archive-count">共 {articles.total} 篇</span>
+              <nav className="archive-sort archive-article-controls" aria-label="文章排序和筛选">
+                {sortOptions.map((option) => (
+                  <ChipLink
+                    key={option.id}
+                    href={sortLink(option.id)}
+                    active={articlesSort === option.id}
+                    prefetch={false}
+                  >
+                    {option.label}
+                  </ChipLink>
+                ))}
+                <ArchiveFilters
+                  query={query}
+                  options={{ articlesCategory: categories, articlesTag: tags }}
+                />
+              </nav>
             </div>
-            <nav className="archive-sort archive-article-controls" aria-label="文章排序和筛选">
-              {sortOptions.map((option) => (
-                <ChipLink
-                  key={option.id}
-                  href={sortLink(option.id)}
-                  active={articlesSort === option.id}
-                  prefetch={false}
-                >
-                  {option.label}
-                </ChipLink>
-              ))}
-              <ArchiveFilters
-                query={query}
-                options={{ articlesCategory: categories, articlesTag: tags }}
+            <ContentSwap
+              swapKey={`${articlesSort}|${articlesCategory ?? ''}|${articlesTag ?? ''}|${articlesPage}`}
+            >
+              <ArchiveRows
+                items={articles.items}
+                filtered={Boolean(articlesCategory || articlesTag)}
+                origin={origin}
               />
-            </nav>
-            <ArchiveRows
-              items={articles.items}
-              filtered={Boolean(articlesCategory || articlesTag)}
-              origin={origin}
-            />
-            <Pagination
-              label="文章分页"
-              prefetch={false}
-              prev={articlesPage > 1 ? pageLink(articlesPage - 1) : undefined}
-              next={
-                articlesPage * articles.pageSize < articles.total
-                  ? pageLink(articlesPage + 1)
-                  : undefined
-              }
-            />
+              <Pagination
+                label="文章分页"
+                prefetch={false}
+                prev={articlesPage > 1 ? pageLink(articlesPage - 1) : undefined}
+                next={
+                  articlesPage * articles.pageSize < articles.total
+                    ? pageLink(articlesPage + 1)
+                    : undefined
+                }
+              />
+            </ContentSwap>
           </section>
         </div>
       </main>

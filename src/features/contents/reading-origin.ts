@@ -250,7 +250,7 @@ export function readingReturnLabel(
 ): string {
   if (origin?.route === '/') return '← 返回首页'
   if (origin?.route === '/search') return '← 返回搜索结果'
-  if (origin?.route === '/archive') return '← 返回回顾'
+  if (origin?.route === '/archive') return '← 返回归档'
   if (origin?.route === '/posts') return DEFAULT_POST_RETURN_LABEL
   return fallback
 }

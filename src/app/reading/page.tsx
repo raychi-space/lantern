@@ -35,7 +35,7 @@ export default async function ReadingPage({
     return (
       <PageTransition>
         <main className="inner-page discovery-page">
-          <PageIntro kicker="READING" title="拾阅" />
+          <PageIntro kicker="Reading" title="拾阅" />
           <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
             暂时无法加载拾阅。
           </EmptyState>
@@ -51,8 +51,12 @@ export default async function ReadingPage({
   return (
     <PageTransition>
       <main className="inner-page discovery-page">
-        <PageIntro kicker="READING" title="拾阅" />
-        <Discovery data={discovery} retryHref={retryHref} />
+        <PageIntro kicker="Reading" title="拾阅" />
+        <Discovery
+          data={discovery}
+          retryHref={retryHref}
+          cursor={typeof params.cursor === 'string' ? params.cursor : undefined}
+        />
       </main>
     </PageTransition>
   )

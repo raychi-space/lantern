@@ -1,14 +1,15 @@
 import { ArticleDetail } from './ArticleDetail'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ContentCard } from './ContentCard'
 import { PostInfiniteFeed } from './PostInfiniteFeed'
-import { PostsSidebar } from './PostsSidebar'
+import { PostsShell } from './PostsShell'
 import { ReadingReturnFocus } from './ReadingReturnFocus'
 import { content, contentMonths, contents, names, relatedArticles } from '../api'
+import { parseMonth } from '../post-query'
 import { type ReadingOrigin } from '../reading-origin'
 import type { ContentType, PublicContent } from '../types'
 import type { ReactNode } from 'react'
+import { ContentSwap } from '@/shared/ui/ContentSwap'
 import { PageTransition } from '@/shared/ui/PageTransition'
 import { PageIntro } from '@/shared/ui/PageIntro'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -20,7 +21,6 @@ const labels = {
   POST: { title: '帖子', path: '/posts' },
 }
 
-const MONTH_RE = /^\d{4}-(?:0[1-9]|1[0-2])$/
 const POST_FEED_PAGE_SIZE = 20
 
 export async function ContentList({
@@ -36,7 +36,7 @@ export async function ContentList({
 }) {
   const info = labels[type]
   if (type === 'POST') {
-    const validMonth = month && MONTH_RE.test(month) ? month : undefined
+    const validMonth = parseMonth(month)
     const [result, months, tags] = await Promise.all([
       contents({
         type: 'POST',
@@ -47,46 +47,40 @@ export async function ContentList({
         monthMode: validMonth ? 'until' : undefined,
       }),
       contentMonths({ type: 'POST', tag }).catch(() => []),
-      names('tags').catch(() => []),
+      names('tags', { type: 'POST' }).catch(() => []),
     ])
     const filterNotes: string[] = []
     if (validMonth) filterNotes.push(`从 ${formatShanghaiMonthLabel(validMonth)} 向下展开`)
     if (tag) filterNotes.push(`标签 #${tag}`)
+    const filtered = Boolean(validMonth || tag)
 
     return (
-      <PageTransition>
-        <main className="inner-page posts-page">
-          <PageIntro kicker="POSTS" title={info.title} />
-          {filterNotes.length > 0 && (
-            <div className="post-active-tag">
-              <span>{filterNotes.join(' · ')}</span>
-              <Link href="/posts">查看全部帖子 ×</Link>
-            </div>
-          )}
-          <div className="posts-layout">
-            <div className="posts-main">
-              {result.items.length ? (
-                <PostInfiniteFeed
-                  initialItems={result.items}
-                  total={result.total}
-                  pageSize={POST_FEED_PAGE_SIZE}
-                  tag={tag}
-                  month={validMonth}
-                />
-              ) : (
-                <EmptyState>这里暂时还没有已发布帖子。</EmptyState>
-              )}
-            </div>
-            <PostsSidebar
-              basePath="/posts"
-              months={months}
-              tags={tags}
-              activeMonth={validMonth}
-              activeTag={tag}
-            />
-          </div>
-        </main>
-      </PageTransition>
+      <PostsShell
+        kicker="Posts"
+        title={info.title}
+        basePath="/posts"
+        months={months}
+        tags={tags}
+        activeMonth={validMonth}
+        activeTag={tag}
+        swapKey={`${tag ?? ''}|${validMonth ?? ''}`}
+        filterNote={filterNotes.length > 0 ? filterNotes.join(' · ') : undefined}
+        clearHref="/posts"
+      >
+        {result.items.length ? (
+          <PostInfiniteFeed
+            initialItems={result.items}
+            total={result.total}
+            pageSize={POST_FEED_PAGE_SIZE}
+            tag={tag}
+            month={validMonth}
+          />
+        ) : (
+          <EmptyState inline={filtered}>
+            {filtered ? '当前条件下暂无帖子。' : '这里暂时还没有已发布帖子。'}
+          </EmptyState>
+        )}
+      </PostsShell>
     )
   }
 
@@ -99,26 +93,28 @@ export async function ContentList({
   return (
     <PageTransition>
       <main className="inner-page">
-        <PageIntro kicker={type} title={info.title} />
+        <PageIntro kicker="Writing" title={info.title} />
         <ReadingReturnFocus />
-        {result.items.length ? (
-          <div className="article-list">
-            {result.items.map((item, index) => (
-              <ContentCard
-                item={item}
-                featured={index === 0}
-                key={item.id}
-                origin={{ route: '/writing', query: { page } }}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState>这里暂时还没有已发布内容。</EmptyState>
-        )}
-        <Pagination
-          prev={page > 1 ? query(page - 1) : undefined}
-          next={page * result.pageSize < result.total ? query(page + 1) : undefined}
-        />
+        <ContentSwap swapKey={`${page}|${tag ?? ''}`}>
+          {result.items.length ? (
+            <div className="article-list">
+              {result.items.map((item, index) => (
+                <ContentCard
+                  item={item}
+                  featured={index === 0}
+                  key={item.id}
+                  origin={{ route: '/writing', query: { page } }}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState>这里暂时还没有已发布内容。</EmptyState>
+          )}
+          <Pagination
+            prev={page > 1 ? query(page - 1) : undefined}
+            next={page * result.pageSize < result.total ? query(page + 1) : undefined}
+          />
+        </ContentSwap>
       </main>
     </PageTransition>
   )

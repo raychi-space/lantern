@@ -168,7 +168,7 @@ export function CoverGallery() {
       </div>
       <section className="cover-gallery-custom" aria-labelledby="custom-cover-heading">
         <div>
-          <p className="eyebrow">YOUR WORDS</p>
+          <p className="eyebrow">Your Words</p>
           <h2 id="custom-cover-heading">也试试你的文字</h2>
           <p>写一个标题或一段内容，看看它会变成什么风景。</p>
         </div>

@@ -1,3 +1,4 @@
+import { ContentSwap } from '@/shared/ui/ContentSwap'
 import { FilterLinks } from '@/shared/ui/FilterLinks'
 import { Pagination } from '@/shared/ui/Pagination'
 import { RetryLink } from '@/shared/ui/RetryLink'
@@ -39,7 +40,15 @@ function Entries({ items }: { items: DiscoveryEntry[] }) {
   )
 }
 
-export function Discovery({ data, retryHref }: { data: DiscoveryPage; retryHref: string }) {
+export function Discovery({
+  data,
+  retryHref,
+  cursor,
+}: {
+  data: DiscoveryPage
+  retryHref: string
+  cursor?: string
+}) {
   const report = data.report
   return (
     <>
@@ -93,58 +102,60 @@ export function Discovery({ data, retryHref }: { data: DiscoveryPage; retryHref:
           )}
         </div>
       )}
-      {!data.available ? (
-        <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
-          暂时无法加载拾阅。
-        </EmptyState>
-      ) : (
-        <>
-          {data.stale && (
-            <p role="status" className="reading-note-status">
-              暂时无法更新，先展示最近的内容。
-            </p>
-          )}
-          {data.view === 'reports' ? (
-            report ? (
-              <div className="discovery-report">
-                <header className="discovery-report-heading">
-                  <p>
-                    {report.key}
-                    {report.generatedAt && (
-                      <time dateTime={report.generatedAt}> · {date(report.generatedAt)}</time>
-                    )}
-                  </p>
-                  {report.title && <h2>{report.title}</h2>}
-                  {report.intro && <p>{report.intro}</p>}
-                </header>
-                {report.sections.map((section, i) => (
-                  <section className="discovery-section" key={section.label + i}>
-                    <h2>{section.label}</h2>
-                    {section.summary && <p>{section.summary}</p>}
-                    <Entries items={section.items} />
-                  </section>
-                ))}
-                {report.sections.every((section) => section.items.length === 0) && (
-                  <EmptyState>这一期暂时没有内容。</EmptyState>
-                )}
-              </div>
+      <ContentSwap swapKey={`${data.view}|${data.period}|${data.key ?? ''}|${cursor ?? ''}`}>
+        {!data.available ? (
+          <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
+            暂时无法加载拾阅。
+          </EmptyState>
+        ) : (
+          <>
+            {data.stale && (
+              <p role="status" className="reading-note-status">
+                暂时无法更新，先展示最近的内容。
+              </p>
+            )}
+            {data.view === 'reports' ? (
+              report ? (
+                <div className="discovery-report">
+                  <header className="discovery-report-heading">
+                    <p>
+                      {report.key}
+                      {report.generatedAt && (
+                        <time dateTime={report.generatedAt}> · {date(report.generatedAt)}</time>
+                      )}
+                    </p>
+                    {report.title && <h2>{report.title}</h2>}
+                    {report.intro && <p>{report.intro}</p>}
+                  </header>
+                  {report.sections.map((section, i) => (
+                    <section className="discovery-section" key={section.label + i}>
+                      <h2>{section.label}</h2>
+                      {section.summary && <p>{section.summary}</p>}
+                      <Entries items={section.items} />
+                    </section>
+                  ))}
+                  {report.sections.every((section) => section.items.length === 0) && (
+                    <EmptyState>这一期暂时没有内容。</EmptyState>
+                  )}
+                </div>
+              ) : (
+                <EmptyState>这一期汇总尚未发布。</EmptyState>
+              )
+            ) : data.items.length ? (
+              <Entries items={data.items} />
             ) : (
-              <EmptyState>这一期汇总尚未发布。</EmptyState>
-            )
-          ) : data.items.length ? (
-            <Entries items={data.items} />
-          ) : (
-            <EmptyState>还没有新内容，过会儿再来看看。</EmptyState>
-          )}
-          {data.nextCursor && (
-            <Pagination
-              label="拾阅分页"
-              next={href({ view: 'latest', cursor: data.nextCursor })}
-              nextLabel="查看更多"
-            />
-          )}
-        </>
-      )}
+              <EmptyState>还没有新内容，过会儿再来看看。</EmptyState>
+            )}
+            {data.nextCursor && (
+              <Pagination
+                label="拾阅分页"
+                next={href({ view: 'latest', cursor: data.nextCursor })}
+                nextLabel="查看更多"
+              />
+            )}
+          </>
+        )}
+      </ContentSwap>
     </>
   )
 }

@@ -6,15 +6,24 @@ export function PostTimeline({
   items,
   tagBasePath = '/posts',
   activeTag,
+  enterIds,
 }: {
   items: PublicContent[]
   tagBasePath?: string
   activeTag?: string
+  enterIds?: ReadonlySet<string>
 }) {
   return (
     <div className="timeline timeline-continuous">
       {items.map((item) => (
-        <article className="timeline-entry timeline-entry-continuous" key={item.id}>
+        <article
+          className={
+            enterIds?.has(item.id)
+              ? 'timeline-entry timeline-entry-continuous timeline-entry-enter'
+              : 'timeline-entry timeline-entry-continuous'
+          }
+          key={item.id}
+        >
           <time dateTime={item.publishedAt} className="timeline-meta-time">
             {formatShanghaiDateTime(item.publishedAt)}
           </time>

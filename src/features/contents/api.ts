@@ -68,8 +68,13 @@ export async function siteSettings(): Promise<SiteSettings> {
   return result
 }
 
-export async function names(kind: 'categories' | 'tags'): Promise<string[]> {
-  const result = await publicApi<{ name: string }[]>(kind)
+export async function names(
+  kind: 'categories' | 'tags',
+  options?: { type?: ContentType },
+): Promise<string[]> {
+  const path =
+    kind === 'tags' && options?.type ? `${kind}?type=${encodeURIComponent(options.type)}` : kind
+  const result = await publicApi<{ name: string }[]>(path)
   if (!result) throw new Error('Taxonomy unavailable')
   return result.map((item) => item.name)
 }
