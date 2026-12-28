@@ -13,7 +13,7 @@ export default function IllustrationsPage() {
   return (
     <PageTransition>
       <main className="inner-page illustration-preview-page">
-        <PageIntro kicker="A LITTLE GALLERY" title="插画预览">
+        <PageIntro kicker="A Little Gallery" title="插画预览">
           <p>十八种题材，六种天气。高楼、屋顶、山谷、器物，都可以成为画面的主角。</p>
         </PageIntro>
         <CoverGallery />

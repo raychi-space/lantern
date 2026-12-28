@@ -45,6 +45,7 @@ test('post and archive origins round-trip on both detail paths', () => {
   const archive = {
     route: '/archive',
     query: {
+      month: '2026-03',
       articlesSort: 'oldest',
       postsSort: 'title',
       articlesPage: 3,
@@ -106,7 +107,7 @@ test('direct access and non-internal origins return to the deterministic list', 
   }
   assert.equal(readingReturnLabel({ route: '/' }), '← 返回首页')
   assert.equal(readingReturnLabel({ route: '/search' }), '← 返回搜索结果')
-  assert.equal(readingReturnLabel({ route: '/archive' }), '← 返回回顾')
+  assert.equal(readingReturnLabel({ route: '/archive' }), '← 返回归档')
   assert.equal(readingReturnLabel({ route: '/posts' }), DEFAULT_POST_RETURN_LABEL)
   // A post opened directly returns to its own timeline, never to the articles.
   assert.equal(readingReturnHref(null, DEFAULT_POST_RETURN_HREF), '/posts')
@@ -154,6 +155,10 @@ test('reconstructed returns keep only allowlisted routes and parameters', () => 
     ['/archive?articlesPage=1000001&postsPage=1000000', '/archive?postsPage=1000000'],
     ['/archive?articlesCategory=&articlesTag=%20%20', '/archive'],
     ['/archive?articlesTag=' + 'x'.repeat(101), '/archive'],
+    ['/archive?month=2026-12&articlesCategory=%E9%9A%8F%E7%AC%94', '/archive?month=2026-12&articlesCategory=%E9%9A%8F%E7%AC%94'],
+    ['/archive?month=2026-13', '/archive'],
+    ['/archive?month=2026-00', '/archive'],
+    ['/archive?month=invalid', '/archive'],
     ['/archive?next=//evil.example&q=db#result-archive-1', '/archive#result-archive-1'],
   ]
   for (const [value, expected] of rebuilt) {

@@ -11,10 +11,10 @@ import {
   resultAnchorId,
 } from '@/features/contents'
 import { formatShanghaiDateTime } from '@/shared/lib/date'
-import { PageIntro } from '@/shared/ui/PageIntro'
+import { ContentSwap } from '@/shared/ui/ContentSwap'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { FilterLinks } from '@/shared/ui/FilterLinks'
-import { PageTransition } from '@/shared/ui/PageTransition'
+import { PageShell } from '@/shared/ui/PageShell'
 import { Pagination } from '@/shared/ui/Pagination'
 import { RetryLink } from '@/shared/ui/RetryLink'
 
@@ -55,48 +55,51 @@ export default async function SearchPage({
   const invalid = error === 'invalid'
   const origin: ReadingOrigin = { route: '/search', query: { q, type, offset } }
   return (
-    <PageTransition>
-      <main className="inner-page search-page">
-        <PageIntro title="搜索" />
-        <ReadingReturnFocus />
-        <form action={(process.env.RAYCHI_BASE_PATH ?? '') + '/search'} className="search-form">
-          <label htmlFor="search-q" className="sr-only">
-            搜索关键词
-          </label>
-          <input
-            id="search-q"
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="搜索文章或帖子"
-            maxLength={200}
-            required
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? 'search-error' : undefined}
-          />
-          {type && <input type="hidden" name="type" value={type} />}
-          <button type="submit">搜索</button>
-        </form>
-        {invalid && (
-          <p id="search-error" role="alert">
-            {invalidSearchMessage(q)}
-          </p>
+    <PageShell
+      kicker="Search"
+      title="搜索"
+      className="search-page"
+      beforeMain={<ReadingReturnFocus />}
+    >
+      <form action={(process.env.RAYCHI_BASE_PATH ?? '') + '/search'} className="search-form">
+        <label htmlFor="search-q" className="sr-only">
+          搜索关键词
+        </label>
+        <input
+          id="search-q"
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="搜索文章或帖子"
+          maxLength={200}
+          required
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? 'search-error' : undefined}
+        />
+        {type && <input type="hidden" name="type" value={type} />}
+        <button type="submit">搜索</button>
+      </form>
+      {invalid && (
+        <p id="search-error" role="alert">
+          {invalidSearchMessage(q)}
+        </p>
+      )}
+      <div className="search-toolbar">
+        <FilterLinks
+          label="筛选搜索结果"
+          items={[
+            { label: '全部', href: searchHref(q, ''), current: !type },
+            { label: '文章', href: searchHref(q, 'article'), current: type === 'article' },
+            { label: '帖子', href: searchHref(q, 'post'), current: type === 'post' },
+          ]}
+        />
+        {result && (
+          <span className="result-count" role="status">
+            本页 {result.hits.length} {type === 'article' ? '篇' : '条'}
+          </span>
         )}
-        <div className="search-toolbar">
-          <FilterLinks
-            label="筛选搜索结果"
-            items={[
-              { label: '全部', href: searchHref(q, ''), current: !type },
-              { label: '文章', href: searchHref(q, 'article'), current: type === 'article' },
-              { label: '帖子', href: searchHref(q, 'post'), current: type === 'post' },
-            ]}
-          />
-          {result && (
-            <span className="result-count" role="status">
-              本页 {result.hits.length} {type === 'article' ? '篇' : '条'}
-            </span>
-          )}
-        </div>
+      </div>
+      <ContentSwap swapKey={`${q}|${type ?? ''}|${offset}`}>
         {error === 'unavailable' ? (
           <EmptyState role="alert" action={<RetryLink href={currentHref} />}>
             搜索暂时不可用。
@@ -158,7 +161,7 @@ export default async function SearchPage({
             }
           />
         )}
-      </main>
-    </PageTransition>
+      </ContentSwap>
+    </PageShell>
   )
 }

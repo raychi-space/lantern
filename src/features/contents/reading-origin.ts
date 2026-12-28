@@ -25,6 +25,7 @@ const MAX_FILTER_LENGTH = 100
 const MAX_ARCHIVE_PAGE = 1_000_000
 
 const RESULT_ANCHOR = /^result-[A-Za-z0-9_-]{1,120}$/
+const MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/
 const ORIGIN_ROUTES = ['/', '/writing', '/search', '/posts', '/archive'] as const
 /** Detail links this module is willing to annotate; anything else is left alone. */
 const CONTENT_DETAIL_PATH = /^\/(?:writing|posts)\/[^/?#\\]+$/
@@ -37,6 +38,7 @@ export type ReadingOriginRoute = (typeof ORIGIN_ROUTES)[number]
 export type ReadingOriginQuery = {
   page?: number
   tag?: string
+  month?: string
   q?: string
   type?: ReadingSearchType
   offset?: number
@@ -88,6 +90,12 @@ function cleanSort(value: string | null | undefined): ReadingSort | undefined {
   return value === 'latest' || value === 'oldest' || value === 'title' ? value : undefined
 }
 
+function cleanMonth(value: string | null | undefined): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return MONTH_PATTERN.test(trimmed) ? trimmed : undefined
+}
+
 /** A page number the archive itself would render, rather than clamp away. */
 function archivePage(value: number | undefined): number | undefined {
   if (!value || !Number.isSafeInteger(value)) return undefined
@@ -127,14 +135,16 @@ export function serializeReadingOrigin(origin: ReadingOrigin): string {
     if (offset) query.set('offset', String(offset))
   }
   if (origin.route === '/archive') {
-    // Both threads keep their own sort, page and filters, so returning lands
+    // Keep month, sort, page and filters, so returning lands
     // on the archive exactly as the reader left it.
+    const month = cleanMonth(origin.query?.month)
     const articlesSort = cleanSort(origin.query?.articlesSort)
     const postsSort = cleanSort(origin.query?.postsSort)
     const articlesPage = archivePage(origin.query?.articlesPage)
     const postsPage = archivePage(origin.query?.postsPage)
     const articlesCategory = cleanFilter(origin.query?.articlesCategory)
     const articlesTag = cleanFilter(origin.query?.articlesTag)
+    if (month) query.set('month', month)
     if (articlesSort && articlesSort !== 'latest') query.set('articlesSort', articlesSort)
     if (postsSort && postsSort !== 'latest') query.set('postsSort', postsSort)
     if (articlesPage && articlesPage > 1) query.set('articlesPage', String(articlesPage))
@@ -188,6 +198,7 @@ export function parseReadingOrigin(value: unknown): ReadingOrigin | null {
     return withQuery({ ...(page ? { page } : {}), ...(tag ? { tag } : {}) })
   }
   if (route === '/archive') {
+    const month = cleanMonth(url.searchParams.get('month'))
     const articlesPage = archivePage(positiveInt(url.searchParams.get('articlesPage')))
     const postsPage = archivePage(positiveInt(url.searchParams.get('postsPage')))
     const articlesSort = cleanSort(url.searchParams.get('articlesSort'))
@@ -195,6 +206,7 @@ export function parseReadingOrigin(value: unknown): ReadingOrigin | null {
     const articlesCategory = cleanFilter(url.searchParams.get('articlesCategory'))
     const articlesTag = cleanFilter(url.searchParams.get('articlesTag'))
     return withQuery({
+      ...(month ? { month } : {}),
       ...(articlesSort ? { articlesSort } : {}),
       ...(postsSort ? { postsSort } : {}),
       ...(articlesPage ? { articlesPage } : {}),
@@ -250,7 +262,7 @@ export function readingReturnLabel(
 ): string {
   if (origin?.route === '/') return '← 返回首页'
   if (origin?.route === '/search') return '← 返回搜索结果'
-  if (origin?.route === '/archive') return '← 返回回顾'
+  if (origin?.route === '/archive') return '← 返回归档'
   if (origin?.route === '/posts') return DEFAULT_POST_RETURN_LABEL
   return fallback
 }

@@ -37,9 +37,10 @@ export async function contents(
 }
 
 export async function contentMonths(
-  options: { type?: ContentType; tag?: string } = {},
+  options: { type?: ContentType; category?: string; tag?: string } = {},
 ): Promise<ContentMonth[]> {
   const query = new URLSearchParams({ type: options.type ?? 'POST' })
+  if (options.category) query.set('category', options.category)
   if (options.tag) query.set('tag', options.tag)
   return (await publicApi<ContentMonth[]>(`contents/months?${query}`)) ?? []
 }
@@ -68,8 +69,12 @@ export async function siteSettings(): Promise<SiteSettings> {
   return result
 }
 
-export async function names(kind: 'categories' | 'tags'): Promise<string[]> {
-  const result = await publicApi<{ name: string }[]>(kind)
+export async function names(
+  kind: 'categories' | 'tags',
+  options?: { type?: ContentType },
+): Promise<string[]> {
+  const path = options?.type ? `${kind}?type=${encodeURIComponent(options.type)}` : kind
+  const result = await publicApi<{ name: string }[]>(path)
   if (!result) throw new Error('Taxonomy unavailable')
   return result.map((item) => item.name)
 }

@@ -21,6 +21,7 @@ export function PostInfiniteFeed({
   month?: string
 }) {
   const [items, setItems] = useState<PublicContent[]>(initialItems)
+  const [enterIds, setEnterIds] = useState<ReadonlySet<string>>(() => new Set())
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -45,6 +46,7 @@ export function PostInfiniteFeed({
     }
     itemsRef.current = initialItems
     setItems(initialItems)
+    setEnterIds(new Set())
     setPage(1)
     setHasMore(initialItems.length < total)
     setErrorMessage(null)
@@ -123,6 +125,13 @@ export function PostInfiniteFeed({
         const merged = [...itemsRef.current, ...appended]
         itemsRef.current = merged
         setItems(merged)
+        if (appended.length > 0) {
+          setEnterIds((prev) => {
+            const next = new Set(prev)
+            for (const item of appended) next.add(item.id)
+            return next
+          })
+        }
         setHasMore(merged.length < res.data.total && res.data.items.length > 0)
         setPage(nextPage)
       } catch {
@@ -155,7 +164,7 @@ export function PostInfiniteFeed({
 
   return (
     <div className="posts-feed-column">
-      <PostTimeline items={items} tagBasePath="/posts" activeTag={tag} />
+      <PostTimeline items={items} tagBasePath="/posts" activeTag={tag} enterIds={enterIds} />
       <div className="posts-feed-footer" ref={sentinelRef}>
         {errorMessage && (
           <p className="posts-feed-status" role="alert">

@@ -1,13 +1,13 @@
+import { parseMonth } from './post-query'
+
 export type ArticleFilters = {
+  month?: string
   articlesCategory?: string
   articlesTag?: string
 }
 
 export type ArchiveQuery = ArticleFilters & {
-  articlesSort?: string
-  postsSort?: string
   articlesPage?: number
-  postsPage?: number
 }
 
 export function filterValue(value?: string | string[]): string | undefined {
@@ -16,8 +16,14 @@ export function filterValue(value?: string | string[]): string | undefined {
 
 export function archiveHref(filters: ArchiveQuery): string {
   const query = new URLSearchParams()
-  for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined) query.set(key, String(value))
+  const month = parseMonth(filters.month)
+  if (month) query.set('month', month)
+  const category = filters.articlesCategory?.trim()
+  if (category) query.set('articlesCategory', category)
+  const tag = filters.articlesTag?.trim()
+  if (tag) query.set('articlesTag', tag)
+  if (filters.articlesPage && Number.isInteger(filters.articlesPage) && filters.articlesPage > 1) {
+    query.set('articlesPage', String(filters.articlesPage))
   }
   return query.size ? `/archive?${query}` : '/archive'
 }
