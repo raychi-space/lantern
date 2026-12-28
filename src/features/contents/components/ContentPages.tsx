@@ -10,8 +10,7 @@ import { type ReadingOrigin } from '../reading-origin'
 import type { ContentType, PublicContent } from '../types'
 import type { ReactNode } from 'react'
 import { ContentSwap } from '@/shared/ui/ContentSwap'
-import { PageTransition } from '@/shared/ui/PageTransition'
-import { PageIntro } from '@/shared/ui/PageIntro'
+import { PageShell } from '@/shared/ui/PageShell'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatShanghaiMonthLabel } from '@/shared/lib/date'
@@ -91,32 +90,28 @@ export async function ContentList({
     return `${info.path}?${params}`
   }
   return (
-    <PageTransition>
-      <main className="inner-page">
-        <PageIntro kicker="Writing" title={info.title} />
-        <ReadingReturnFocus />
-        <ContentSwap swapKey={`${page}|${tag ?? ''}`}>
-          {result.items.length ? (
-            <div className="article-list">
-              {result.items.map((item, index) => (
-                <ContentCard
-                  item={item}
-                  featured={index === 0}
-                  key={item.id}
-                  origin={{ route: '/writing', query: { page } }}
-                />
-              ))}
-            </div>
-          ) : (
-            <EmptyState>这里暂时还没有已发布内容。</EmptyState>
-          )}
-          <Pagination
-            prev={page > 1 ? query(page - 1) : undefined}
-            next={page * result.pageSize < result.total ? query(page + 1) : undefined}
-          />
-        </ContentSwap>
-      </main>
-    </PageTransition>
+    <PageShell kicker="Writing" title={info.title} beforeMain={<ReadingReturnFocus />}>
+      <ContentSwap swapKey={`${page}|${tag ?? ''}`}>
+        {result.items.length ? (
+          <div className="article-list">
+            {result.items.map((item, index) => (
+              <ContentCard
+                item={item}
+                featured={index === 0}
+                key={item.id}
+                origin={{ route: '/writing', query: { page } }}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState>这里暂时还没有已发布内容。</EmptyState>
+        )}
+        <Pagination
+          prev={page > 1 ? query(page - 1) : undefined}
+          next={page * result.pageSize < result.total ? query(page + 1) : undefined}
+        />
+      </ContentSwap>
+    </PageShell>
   )
 }
 

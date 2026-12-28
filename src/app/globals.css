@@ -1983,9 +1983,6 @@ a.home-featured:hover h3 {
   }
 }
 
-.search-page {
-  max-width: 912px;
-}
 .search-loading-status {
   margin: 0;
   color: var(--muted);
@@ -2546,10 +2543,6 @@ dialog.cover-preview-dialog[open]::backdrop {
 }
 
 /* ---------- 帖子时间线重构、行内 #标签与右侧边栏（2026-12-27） ---------- */
-.posts-page {
-  max-width: 1020px;
-}
-
 .posts-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;

@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ContentSwap } from '@/shared/ui/ContentSwap'
-import { PageIntro } from '@/shared/ui/PageIntro'
-import { PageTransition } from '@/shared/ui/PageTransition'
+import { PageShell } from '@/shared/ui/PageShell'
 import type { ContentMonth } from '../types'
 import { PostsSidebar } from './PostsSidebar'
 
@@ -44,33 +43,35 @@ export function PostsShell({
   children: ReactNode
 }) {
   return (
-    <PageTransition>
-      <main className="inner-page posts-page">
-        <PageIntro kicker={kicker} title={title} />
-        {beforeToolbar}
-        {toolbar}
-        {filterNote && clearHref && (
-          <div className="post-active-tag">
-            <span>{filterNote}</span>
-            <Link href={clearHref}>{clearLabel}</Link>
-          </div>
-        )}
-        <div className="posts-layout">
-          <div className="posts-main">
-            <ContentSwap swapKey={swapKey}>{children}</ContentSwap>
-          </div>
-          <PostsSidebar
-            basePath={basePath}
-            months={months}
-            categories={categories}
-            tags={tags}
-            activeMonth={activeMonth}
-            activeCategory={activeCategory}
-            activeTag={activeTag}
-            ariaLabel={sidebarAriaLabel}
-          />
-        </div>
-      </main>
-    </PageTransition>
+    <PageShell
+      kicker={kicker}
+      title={title}
+      beforeMain={
+        <>
+          {beforeToolbar}
+          {toolbar}
+          {filterNote && clearHref && (
+            <div className="post-active-tag">
+              <span>{filterNote}</span>
+              <Link href={clearHref}>{clearLabel}</Link>
+            </div>
+          )}
+        </>
+      }
+      sidebar={
+        <PostsSidebar
+          basePath={basePath}
+          months={months}
+          categories={categories}
+          tags={tags}
+          activeMonth={activeMonth}
+          activeCategory={activeCategory}
+          activeTag={activeTag}
+          ariaLabel={sidebarAriaLabel}
+        />
+      }
+    >
+      <ContentSwap swapKey={swapKey}>{children}</ContentSwap>
+    </PageShell>
   )
 }

@@ -1,12 +1,11 @@
-import { PageIntro } from '@/shared/ui/PageIntro'
+import { PageShell } from '@/shared/ui/PageShell'
 
-export default function Loading() {
+export default function SearchLoading() {
   return (
-    <main className="inner-page search-page">
-      <PageIntro kicker="Search" title="搜索" />
+    <PageShell kicker="Search" title="搜索" className="search-page">
       <p className="search-loading-status" role="status">
         正在搜索…
       </p>
-    </main>
+    </PageShell>
   )
 }

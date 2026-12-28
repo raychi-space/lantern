@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/features/contents'
 import { Discovery, readingDiscovery } from '@/features/reading'
-import { PageTransition } from '@/shared/ui/PageTransition'
+import { PageShell } from '@/shared/ui/PageShell'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { RetryLink } from '@/shared/ui/RetryLink'
 import Link from 'next/link'
-import { PageIntro } from '@/shared/ui/PageIntro'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,31 +32,25 @@ export default async function ReadingPage({
   }
   if (discovery?.mode !== 'aihot') {
     return (
-      <PageTransition>
-        <main className="inner-page discovery-page">
-          <PageIntro kicker="Reading" title="拾阅" />
-          <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
-            暂时无法加载拾阅。
-          </EmptyState>
-          {query.size > 0 && (
-            <Link className="status-action" href="/reading">
-              返回拾阅
-            </Link>
-          )}
-        </main>
-      </PageTransition>
+      <PageShell kicker="Reading" title="拾阅" className="discovery-page">
+        <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
+          暂时无法加载拾阅。
+        </EmptyState>
+        {query.size > 0 && (
+          <Link className="status-action" href="/reading">
+            返回拾阅
+          </Link>
+        )}
+      </PageShell>
     )
   }
   return (
-    <PageTransition>
-      <main className="inner-page discovery-page">
-        <PageIntro kicker="Reading" title="拾阅" />
-        <Discovery
-          data={discovery}
-          retryHref={retryHref}
-          cursor={typeof params.cursor === 'string' ? params.cursor : undefined}
-        />
-      </main>
-    </PageTransition>
+    <PageShell kicker="Reading" title="拾阅" className="discovery-page">
+      <Discovery
+        data={discovery}
+        retryHref={retryHref}
+        cursor={typeof params.cursor === 'string' ? params.cursor : undefined}
+      />
+    </PageShell>
   )
 }
