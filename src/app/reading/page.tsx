@@ -9,7 +9,7 @@ import Link from 'next/link'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('拾阅', '/reading', '汇集多方消息，整理值得关注的动态。')
+  return pageMetadata('精选', '/reading', '汇集多方消息，整理值得关注的动态。')
 }
 
 export default async function ReadingPage({
@@ -32,20 +32,20 @@ export default async function ReadingPage({
   }
   if (discovery?.mode !== 'aihot') {
     return (
-      <PageShell kicker="Reading" title="拾阅" className="discovery-page">
+      <PageShell kicker="Picks" title="精选" className="discovery-page">
         <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
-          暂时无法加载拾阅。
+          暂时无法加载精选内容。
         </EmptyState>
         {query.size > 0 && (
           <Link className="status-action" href="/reading">
-            返回拾阅
+            返回精选
           </Link>
         )}
       </PageShell>
     )
   }
   return (
-    <PageShell kicker="Reading" title="拾阅" className="discovery-page">
+    <PageShell kicker="Picks" title="精选" className="discovery-page">
       <Discovery
         data={discovery}
         retryHref={retryHref}

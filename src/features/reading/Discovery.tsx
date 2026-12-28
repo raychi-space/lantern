@@ -53,7 +53,7 @@ export function Discovery({
   return (
     <>
       <FilterLinks
-        label="拾阅内容"
+        label="精选内容"
         items={(
           [
             ['hot', '热榜'],
@@ -105,7 +105,7 @@ export function Discovery({
       <ContentSwap swapKey={`${data.view}|${data.period}|${data.key ?? ''}|${cursor ?? ''}`}>
         {!data.available ? (
           <EmptyState role="alert" action={<RetryLink href={retryHref} />}>
-            暂时无法加载拾阅。
+            暂时无法加载精选内容。
           </EmptyState>
         ) : (
           <>
@@ -148,7 +148,7 @@ export function Discovery({
             )}
             {data.nextCursor && (
               <Pagination
-                label="拾阅分页"
+                label="精选分页"
                 next={href({ view: 'latest', cursor: data.nextCursor })}
                 nextLabel="查看更多"
               />

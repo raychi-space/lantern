@@ -25,7 +25,7 @@ export default async function Page() {
             <div className="home-list-heading home-section-title">
               <h2 id="home-reading-title">{highlights.title}</h2>
               <Link href="/reading" transitionTypes={['nav-forward']}>
-                全部拾阅
+                全部精选
               </Link>
             </div>
             {highlights.items.map((item) => (

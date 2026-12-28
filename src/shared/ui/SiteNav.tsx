@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import type { SiteLink } from '@/shared/types/navigation'
 
-const primaryPaths = ['/', '/writing', '/archive', '/reading']
+const primaryPaths = ['/', '/writing', '/reading', '/archive']
 
 type DropdownItem = {
   href: string
@@ -124,10 +124,14 @@ export function SiteNav({ configuredLinks }: { configuredLinks: SiteLink[] }) {
     const configured = configuredLinks.find((link) => link.href === path)
     if (configured) {
       const label =
-        configured.href === '/archive' && configured.label === '回顾' ? '归档' : configured.label
+        configured.href === '/archive' && configured.label === '回顾'
+          ? '归档'
+          : configured.href === '/reading' && configured.label === '拾阅'
+            ? '精选'
+            : configured.label
       return [{ ...configured, label }]
     }
-    return path === '/reading' ? [{ label: '拾阅', href: '/reading' }] : []
+    return path === '/reading' ? [{ label: '精选', href: '/reading' }] : []
   })
   const currentIndex = primaryPaths.findIndex((path) =>
     path === '/'
