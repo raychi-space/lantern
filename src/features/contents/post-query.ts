@@ -9,14 +9,12 @@ export function parseMonth(value?: string | null): string | undefined {
 export function buildPostsHref(
   basePath: '/posts' | '/archive/posts',
   params: {
-    sort?: string
     month?: string
     tag?: string
     page?: number
   } = {},
 ): string {
   const query = new URLSearchParams()
-  if (params.sort && params.sort !== 'latest') query.set('sort', params.sort)
   const month = parseMonth(params.month)
   if (month) query.set('month', month)
   const tag = params.tag?.trim()

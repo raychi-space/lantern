@@ -11,11 +11,14 @@ export function PostsShell({
   title,
   basePath,
   months,
+  categories,
   tags,
   activeMonth,
+  activeCategory,
   activeTag,
-  sort,
+  sidebarAriaLabel,
   swapKey,
+  beforeToolbar,
   toolbar,
   filterNote,
   clearHref,
@@ -24,13 +27,16 @@ export function PostsShell({
 }: {
   kicker: string
   title: string
-  basePath: '/posts' | '/archive/posts'
+  basePath: '/posts' | '/archive/posts' | '/archive'
   months: ContentMonth[]
+  categories?: string[]
   tags: string[]
   activeMonth?: string
+  activeCategory?: string
   activeTag?: string
-  sort?: string
+  sidebarAriaLabel?: string
   swapKey: string
+  beforeToolbar?: ReactNode
   toolbar?: ReactNode
   filterNote?: string
   clearHref?: string
@@ -41,6 +47,7 @@ export function PostsShell({
     <PageTransition>
       <main className="inner-page posts-page">
         <PageIntro kicker={kicker} title={title} />
+        {beforeToolbar}
         {toolbar}
         {filterNote && clearHref && (
           <div className="post-active-tag">
@@ -55,10 +62,12 @@ export function PostsShell({
           <PostsSidebar
             basePath={basePath}
             months={months}
+            categories={categories}
             tags={tags}
             activeMonth={activeMonth}
+            activeCategory={activeCategory}
             activeTag={activeTag}
-            sort={sort}
+            ariaLabel={sidebarAriaLabel}
           />
         </div>
       </main>

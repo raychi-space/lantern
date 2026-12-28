@@ -3,13 +3,11 @@ import { contentMonths, contents, names } from '../api'
 import { buildPostsHref, parseMonth } from '../post-query'
 import { PostTimeline } from './PostTimeline'
 import { PostsShell } from './PostsShell'
-import { ChipLink } from '@/shared/ui/Chip'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatShanghaiMonthLabel } from '@/shared/lib/date'
 
 type Params = {
-  sort?: string
   page?: string
   month?: string
   tag?: string
@@ -17,14 +15,8 @@ type Params = {
 
 const PAGE_SIZE = 50
 
-const sortOptions = [
-  { id: 'latest', label: '最新优先' },
-  { id: 'oldest', label: '最早优先' },
-] as const
-
 export async function PostArchivePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
-  const sort = params.sort === 'oldest' ? 'oldest' : 'latest'
   const parsedPage = Number(params.page ?? '1')
   const page =
     Number.isInteger(parsedPage) && parsedPage > 0 && parsedPage <= 1000000 ? parsedPage : 1
@@ -36,7 +28,7 @@ export async function PostArchivePage({ searchParams }: { searchParams: Promise<
       type: 'POST',
       page,
       pageSize: PAGE_SIZE,
-      sort,
+      sort: 'latest',
       month,
       monthMode: month ? 'exact' : undefined,
       tag,
@@ -59,8 +51,7 @@ export async function PostArchivePage({ searchParams }: { searchParams: Promise<
       tags={tags}
       activeMonth={month}
       activeTag={tag}
-      sort={sort}
-      swapKey={`${sort}|${month ?? ''}|${tag ?? ''}|${page}`}
+      swapKey={`${month ?? ''}|${tag ?? ''}|${page}`}
       toolbar={
         <>
           <nav className="archive-mobile-switch" aria-label="归档切换">
@@ -71,23 +62,11 @@ export async function PostArchivePage({ searchParams }: { searchParams: Promise<
           </nav>
           <div className="archive-toolbar">
             <span className="archive-count">共 {posts.total} 条</span>
-            <nav className="archive-sort" aria-label="帖子排序方式">
-              {sortOptions.map((option) => (
-                <ChipLink
-                  key={option.id}
-                  href={buildPostsHref('/archive/posts', { sort: option.id, month, tag })}
-                  active={sort === option.id}
-                  prefetch={false}
-                >
-                  {option.label}
-                </ChipLink>
-              ))}
-            </nav>
           </div>
         </>
       }
       filterNote={filterNotes.length > 0 ? `正在查看 ${filterNotes.join(' · ')}` : undefined}
-      clearHref={buildPostsHref('/archive/posts', { sort })}
+      clearHref="/archive/posts"
     >
       {posts.items.length ? (
         <>
@@ -97,12 +76,12 @@ export async function PostArchivePage({ searchParams }: { searchParams: Promise<
             prefetch={false}
             prev={
               page > 1
-                ? buildPostsHref('/archive/posts', { sort, month, tag, page: page - 1 })
+                ? buildPostsHref('/archive/posts', { month, tag, page: page - 1 })
                 : undefined
             }
             next={
               page * posts.pageSize < posts.total
-                ? buildPostsHref('/archive/posts', { sort, month, tag, page: page + 1 })
+                ? buildPostsHref('/archive/posts', { month, tag, page: page + 1 })
                 : undefined
             }
           />

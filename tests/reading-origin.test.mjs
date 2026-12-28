@@ -45,6 +45,7 @@ test('post and archive origins round-trip on both detail paths', () => {
   const archive = {
     route: '/archive',
     query: {
+      month: '2026-03',
       articlesSort: 'oldest',
       postsSort: 'title',
       articlesPage: 3,
@@ -154,6 +155,10 @@ test('reconstructed returns keep only allowlisted routes and parameters', () => 
     ['/archive?articlesPage=1000001&postsPage=1000000', '/archive?postsPage=1000000'],
     ['/archive?articlesCategory=&articlesTag=%20%20', '/archive'],
     ['/archive?articlesTag=' + 'x'.repeat(101), '/archive'],
+    ['/archive?month=2026-12&articlesCategory=%E9%9A%8F%E7%AC%94', '/archive?month=2026-12&articlesCategory=%E9%9A%8F%E7%AC%94'],
+    ['/archive?month=2026-13', '/archive'],
+    ['/archive?month=2026-00', '/archive'],
+    ['/archive?month=invalid', '/archive'],
     ['/archive?next=//evil.example&q=db#result-archive-1', '/archive#result-archive-1'],
   ]
   for (const [value, expected] of rebuilt) {

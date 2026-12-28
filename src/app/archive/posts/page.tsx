@@ -7,7 +7,7 @@ export async function generateMetadata() {
 export default async function ArchivePostsRoute({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; page?: string; month?: string; tag?: string }>
+  searchParams: Promise<{ page?: string; month?: string; tag?: string }>
 }) {
   return <PostArchivePage searchParams={searchParams} />
 }

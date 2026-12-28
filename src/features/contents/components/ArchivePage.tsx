@@ -1,35 +1,23 @@
 import Link from 'next/link'
-import { formatShanghaiSlashDate } from '@/shared/lib/date'
-import { contentPath, contents, firstSentence, names } from '../api'
+import { formatShanghaiMonthLabel, formatShanghaiSlashDate } from '@/shared/lib/date'
+import { contentMonths, contentPath, contents, firstSentence, names } from '../api'
 import { archiveHref, filterValue } from '../archive-query'
+import { parseMonth } from '../post-query'
 import { contentHrefWithOrigin, resultAnchorId, type ReadingOrigin } from '../reading-origin'
 import type { PublicContent } from '../types'
-import { ArchiveFilters } from './ArchiveFilters'
+import { PostsShell } from './PostsShell'
 import { ReadingReturnFocus } from './ReadingReturnFocus'
-import { ContentSwap } from '@/shared/ui/ContentSwap'
-import { PageTransition } from '@/shared/ui/PageTransition'
-import { PageIntro } from '@/shared/ui/PageIntro'
 import { Pagination } from '@/shared/ui/Pagination'
-import { ChipLink } from '@/shared/ui/Chip'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
 type Params = {
-  articlesSort?: string
+  month?: string | string[]
   articlesPage?: string
   articlesCategory?: string | string[]
   articlesTag?: string | string[]
 }
 
-const sortOptions = [
-  { id: 'latest', label: '最新优先' },
-  { id: 'oldest', label: '最早优先' },
-  { id: 'title', label: '按标题' },
-] as const
-type SortId = (typeof sortOptions)[number]['id']
-const sortId = (value?: string): SortId =>
-  value === 'oldest' || value === 'title' ? value : 'latest'
 const archivePageSize = 50
-
 const date = formatShanghaiSlashDate
 
 const pageOf = (value?: string) =>
@@ -82,88 +70,81 @@ function ArchiveRows({
 
 export async function ArchivePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
-  const articlesSort = sortId(params.articlesSort)
+  const month = parseMonth(filterValue(params.month))
   const articlesPage = pageOf(params.articlesPage)
   const articlesCategory = filterValue(params.articlesCategory)
   const articlesTag = filterValue(params.articlesTag)
   const query = {
-    articlesSort,
-    postsSort: 'latest' as const,
+    month,
     articlesPage,
-    postsPage: 1,
     articlesCategory,
     articlesTag,
   }
-  const [articles, categories, tags] = await Promise.all([
+  const [articles, months, categories, tags] = await Promise.all([
     contents({
       type: 'ARTICLE',
       page: articlesPage,
       pageSize: archivePageSize,
-      sort: articlesSort,
+      sort: 'latest',
       category: articlesCategory,
       tag: articlesTag,
+      month,
+      monthMode: month ? 'exact' : undefined,
     }),
-    names('categories').catch(() => null),
-    names('tags', { type: 'ARTICLE' }).catch(() => null),
+    contentMonths({ type: 'ARTICLE', category: articlesCategory, tag: articlesTag }).catch(
+      () => [],
+    ),
+    names('categories', { type: 'ARTICLE' }).catch(() => []),
+    names('tags', { type: 'ARTICLE' }).catch(() => []),
   ])
-  const sortLink = (next: SortId) => archiveHref({ ...query, articlesSort: next, articlesPage: 1 })
   const pageLink = (page: number) => archiveHref({ ...query, articlesPage: page })
   const origin: ReadingOrigin = { route: '/archive', query }
 
+  const filterNotes: string[] = []
+  if (month) filterNotes.push(formatShanghaiMonthLabel(month))
+  if (articlesCategory) filterNotes.push(`分类 ${articlesCategory}`)
+  if (articlesTag) filterNotes.push(`标签 #${articlesTag}`)
+  const filtered = Boolean(month || articlesCategory || articlesTag)
+
   return (
-    <PageTransition>
-      <main className="inner-page archive-page">
-        <PageIntro kicker="Archive Article" title="文章归档" />
-        <ReadingReturnFocus />
-        <nav className="archive-mobile-switch" aria-label="归档切换">
-          <Link href="/archive" className="active" aria-current="page">
-            文章归档
-          </Link>
-          <Link href="/archive/posts">帖子归档</Link>
-        </nav>
-        <div className="archive-single">
-          <section className="archive-col" id="articles" aria-label="文章归档">
-            <div className="archive-toolbar">
-              <span className="archive-count">共 {articles.total} 篇</span>
-              <nav className="archive-sort archive-article-controls" aria-label="文章排序和筛选">
-                {sortOptions.map((option) => (
-                  <ChipLink
-                    key={option.id}
-                    href={sortLink(option.id)}
-                    active={articlesSort === option.id}
-                    prefetch={false}
-                  >
-                    {option.label}
-                  </ChipLink>
-                ))}
-                <ArchiveFilters
-                  query={query}
-                  options={{ articlesCategory: categories, articlesTag: tags }}
-                />
-              </nav>
-            </div>
-            <ContentSwap
-              swapKey={`${articlesSort}|${articlesCategory ?? ''}|${articlesTag ?? ''}|${articlesPage}`}
-            >
-              <ArchiveRows
-                items={articles.items}
-                filtered={Boolean(articlesCategory || articlesTag)}
-                origin={origin}
-              />
-              <Pagination
-                label="文章分页"
-                prefetch={false}
-                prev={articlesPage > 1 ? pageLink(articlesPage - 1) : undefined}
-                next={
-                  articlesPage * articles.pageSize < articles.total
-                    ? pageLink(articlesPage + 1)
-                    : undefined
-                }
-              />
-            </ContentSwap>
-          </section>
-        </div>
-      </main>
-    </PageTransition>
+    <PostsShell
+      kicker="Archive Article"
+      title="文章归档"
+      basePath="/archive"
+      months={months}
+      categories={categories}
+      tags={tags}
+      activeMonth={month}
+      activeCategory={articlesCategory}
+      activeTag={articlesTag}
+      swapKey={`${month ?? ''}|${articlesCategory ?? ''}|${articlesTag ?? ''}|${articlesPage}`}
+      beforeToolbar={<ReadingReturnFocus />}
+      toolbar={
+        <>
+          <nav className="archive-mobile-switch" aria-label="归档切换">
+            <Link href="/archive" className="active" aria-current="page">
+              文章归档
+            </Link>
+            <Link href="/archive/posts">帖子归档</Link>
+          </nav>
+          <div className="archive-toolbar">
+            <span className="archive-count">共 {articles.total} 篇</span>
+          </div>
+        </>
+      }
+      filterNote={filterNotes.length > 0 ? `正在查看 ${filterNotes.join(' · ')}` : undefined}
+      clearHref="/archive"
+      clearLabel="查看全部文章 ×"
+    >
+      <ArchiveRows items={articles.items} filtered={filtered} origin={origin} />
+      <Pagination
+        label="文章分页"
+        prefetch={false}
+        prev={articlesPage > 1 ? pageLink(articlesPage - 1) : undefined}
+        next={
+          articlesPage * articles.pageSize < articles.total ? pageLink(articlesPage + 1) : undefined
+        }
+      />
+    </PostsShell>
   )
 }
